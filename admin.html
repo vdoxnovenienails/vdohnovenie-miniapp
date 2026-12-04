@@ -1,1 +1,505 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Администрирование — Вдохновение</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      color: #292929;
+      background: #f7f6f4;
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    h1 { font-size: 28px; font-weight: 500; margin-bottom: 8px; }
+    h2 { font-size: 21px; font-weight: 500; margin-bottom: 16px; }
+    p { color: #777; font-size: 14px; }
+
+    .panel {
+      background: white;
+      padding: 24px;
+      margin-top: 20px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 14px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 15px;
+    }
+
+    label { font-size: 14px; }
+
+    button {
+      border: 0;
+      border-radius: 4px;
+      padding: 12px 18px;
+      background: #292929;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #eee;
+      color: #292929;
+    }
+
+    button.danger { background: #a33; }
+
+    button:disabled { opacity: .5; cursor: wait; }
+
+    .message {
+      margin-top: 14px;
+      font-size: 14px;
+      color: #555;
+      white-space: pre-wrap;
+    }
+
+    .hidden { display: none; }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .work {
+      border-top: 1px solid #eee;
+      padding: 18px 0;
+    }
+
+    .work:first-child { border-top: 0; }
+
+    .work img {
+      width: 100%;
+      max-width: 180px;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 12px;
+      background: #eee;
+    }
+
+    .work-fields {
+      display: grid;
+      grid-template-columns: 1fr 100px;
+      gap: 10px;
+    }
+
+    .work-fields input { margin-bottom: 8px; }
+
+    .work-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: #777;
+    }
+
+    .hint {
+      background: #f7f6f4;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 13px;
+      color: #666;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .panel { padding: 18px; }
+      .work-fields { grid-template-columns: 1fr 80px; }
+      .topline { align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Вдохновение</h1>
+    <p>Панель управления сайтом</p>
+
+    <section class="panel" id="loginPanel">
+      <h2>Вход администратора</h2>
+
+      <form id="loginForm">
+        <label for="email">Электронная почта</label>
+        <input id="email" type="email" autocomplete="username" required>
+
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit" id="loginButton">Войти</button>
+      </form>
+
+      <div class="message" id="loginMessage"></div>
+    </section>
+
+    <section class="panel hidden" id="adminPanel">
+      <div class="topline">
+        <div>
+          <h2>Мои работы</h2>
+          <p>Управление фотографиями в галерее</p>
+        </div>
+        <button class="secondary" id="logoutButton">Выйти</button>
+      </div>
+
+      <div class="hint">
+        Сначала загрузи фотографию в GitHub, в папку images/works.
+        Затем укажи её путь относительно папки images, например:
+        <strong>works/test.jpg</strong>
+      </div>
+
+      <div id="worksList" class="message">Загружаем работы...</div>
+
+      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+        <h2>Добавить фотографию</h2>
+
+        <form id="addForm">
+          <label for="imagePath">Путь к файлу</label>
+          <input
+            id="imagePath"
+            placeholder="works/photo.jpg"
+            required
+          >
+
+          <label for="imageTitle">Название работы</label>
+          <input
+            id="imageTitle"
+            placeholder="Например, Нежный маникюр"
+            required
+          >
+
+          <label for="imageOrder">Порядок отображения</label>
+          <input
+            id="imageOrder"
+            type="number"
+            value="1"
+            min="0"
+            required
+          >
+
+          <button type="submit" id="addButton">Добавить работу</button>
+        </form>
+
+        <div class="message" id="addMessage"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://alikdaojnhbdndzvxocg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_dZfk1qgoFDmB8R9edzaDxg_QWECXLMA';
+
+    const GITHUB_IMAGES_URL =
+      'https://vdoxnovenienails.github.io/vdohnovenie-miniapp/images/';
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const loginPanel = document.getElementById('loginPanel');
+    const adminPanel = document.getElementById('adminPanel');
+    const loginMessage = document.getElementById('loginMessage');
+    const worksList = document.getElementById('worksList');
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[character]);
+    }
+
+    function showLogin() {
+      loginPanel.classList.remove('hidden');
+      adminPanel.classList.add('hidden');
+    }
+
+    function showAdmin() {
+      loginPanel.classList.add('hidden');
+      adminPanel.classList.remove('hidden');
+    }
+
+    async function checkAdmin(user) {
+      const { data, error } = await db
+        .from('site_admins')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        await db.auth.signOut();
+        throw new Error('У этой учётной записи нет прав администратора.');
+      }
+    }
+
+    async function loadWorks() {
+      worksList.textContent = 'Загружаем работы...';
+
+      const { data, error } = await db
+        .from('portfolio_items')
+        .select('id,image_path,title,sort_order,is_active')
+        .order('sort_order', { ascending: true });
+
+      if (error) {
+        worksList.textContent = 'Не удалось загрузить работы: ' + error.message;
+        return;
+      }
+
+      if (!data.length) {
+        worksList.textContent = 'Пока нет добавленных фотографий.';
+        return;
+      }
+
+      worksList.innerHTML = data.map(item => {
+        const imagePath = String(item.image_path || '')
+          .split('/')
+          .map(encodeURIComponent)
+          .join('/');
+
+        const imageUrl = GITHUB_IMAGES_URL + imagePath;
+
+        return `
+          <div class="work" data-id="${escapeHTML(item.id)}">
+            <img
+              src="${escapeHTML(imageUrl)}"
+              alt="${escapeHTML(item.title)}"
+              loading="lazy"
+              onerror="this.style.display='none'"
+            >
+
+            <div class="work-fields">
+              <div>
+                <label>Название</label>
+                <input class="title-input" value="${escapeHTML(item.title)}">
+              </div>
+
+              <div>
+                <label>Порядок</label>
+                <input class="order-input" type="number" min="0"
+                  value="${Number(item.sort_order) || 0}">
+              </div>
+            </div>
+
+            <p class="status">
+              Файл: ${escapeHTML(item.image_path)}
+            </p>
+
+            <div class="work-actions">
+              <button class="save-button" data-id="${escapeHTML(item.id)}">
+                Сохранить
+              </button>
+
+              <button class="toggle-button secondary"
+                data-id="${escapeHTML(item.id)}"
+                data-active="${item.is_active}">
+                ${item.is_active ? 'Скрыть' : 'Показать'}
+              </button>
+
+              <button class="delete-button danger"
+                data-id="${escapeHTML(item.id)}">
+                Удалить запись
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const button = document.getElementById('loginButton');
+      button.disabled = true;
+      loginMessage.textContent = 'Выполняется вход...';
+
+      try {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        const { data, error } = await db.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        await checkAdmin(data.user);
+        showAdmin();
+        await loadWorks();
+
+      } catch (error) {
+        loginMessage.textContent = 'Ошибка: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      await db.auth.signOut();
+      showLogin();
+    });
+
+    document.getElementById('addForm').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const button = document.getElementById('addButton');
+      const message = document.getElementById('addMessage');
+
+      const imagePath = document.getElementById('imagePath').value.trim();
+      const title = document.getElementById('imageTitle').value.trim();
+      const sortOrder = Number(document.getElementById('imageOrder').value);
+
+      if (
+        imagePath.startsWith('/') ||
+        imagePath.includes('..') ||
+        imagePath.includes('://') ||
+        !imagePath.startsWith('works/')
+      ) {
+        message.textContent =
+          'Укажи относительный путь к файлу, например works/photo.jpg';
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = 'Добавляем фотографию...';
+
+      try {
+        const { error } = await db
+          .from('portfolio_items')
+          .insert({
+            image_path: imagePath,
+            title,
+            sort_order: sortOrder,
+            is_active: true
+          });
+
+        if (error) throw error;
+
+        message.textContent = 'Работа добавлена.';
+        document.getElementById('addForm').reset();
+        document.getElementById('imageOrder').value = '1';
+        await loadWorks();
+
+      } catch (error) {
+        message.textContent = 'Ошибка: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    worksList.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+
+      const id = button.dataset.id;
+      const work = button.closest('.work');
+
+      button.disabled = true;
+
+      try {
+        if (button.classList.contains('save-button')) {
+          const title = work.querySelector('.title-input').value.trim();
+          const sortOrder = Number(work.querySelector('.order-input').value);
+
+          if (!title) throw new Error('Название не должно быть пустым.');
+
+          const { error } = await db
+            .from('portfolio_items')
+            .update({ title, sort_order: sortOrder })
+            .eq('id', id);
+
+          if (error) throw error;
+
+          await loadWorks();
+        }
+
+        if (button.classList.contains('toggle-button')) {
+          const isActive = button.dataset.active === 'true';
+
+          const { error } = await db
+            .from('portfolio_items')
+            .update({ is_active: !isActive })
+            .eq('id', id);
+
+          if (error) throw error;
+
+          await loadWorks();
+        }
+
+        if (button.classList.contains('delete-button')) {
+          if (!confirm('Удалить запись о работе из галереи?')) return;
+
+          const { error } = await db
+            .from('portfolio_items')
+            .delete()
+            .eq('id', id);
+
+          if (error) throw error;
+
+          await loadWorks();
+        }
+
+      } catch (error) {
+        alert('Ошибка: ' + error.message);
+        button.disabled = false;
+      }
+    });
+
+    async function init() {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) {
+        loginMessage.textContent = error.message;
+        return;
+      }
+
+      const session = data.session;
+
+      if (!session) {
+        showLogin();
+        return;
+      }
+
+      try {
+        await checkAdmin(session.user);
+        showAdmin();
+        await loadWorks();
+      } catch (error) {
+        showLogin();
+        loginMessage.textContent = error.message;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
