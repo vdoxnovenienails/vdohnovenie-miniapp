@@ -451,6 +451,106 @@
       }
     });
 
+document.getElementById('uploadForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const fileInput = document.getElementById('uploadFile');
+  const titleInput = document.getElementById('uploadTitle');
+  const orderInput = document.getElementById('uploadOrder');
+  const button = document.getElementById('uploadButton');
+  const message = document.getElementById('uploadMessage');
+
+  const file = fileInput.files[0];
+
+  if (!file) {
+    message.textContent = 'Сначала выбери фотографию.';
+    return;
+  }
+
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    message.textContent = 'Выбери JPG, PNG или WebP.';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = 'Размер фотографии не должен превышать 5 МБ.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'Подготавливаем фотографию...';
+
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const result = String(reader.result);
+        resolve(result.split(',')[1]);
+      };
+
+      reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
+      reader.readAsDataURL(file);
+    });
+
+    const extensions = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp'
+    };
+
+    const originalName = file.name.replace(/\.[^.]+$/, '');
+    const safeName = originalName
+      .replace(/[^a-zA-Z0-9_-]/g, '-')
+      .slice(0, 60) || 'photo';
+
+    const fileName =
+      `${Date.now()}-${safeName}.${extensions[file.type]}`;
+
+    message.textContent = 'Загружаем фотографию на сервер...';
+
+    const { data, error } = await db.functions.invoke('upload-to-github', {
+      body: {
+        fileName,
+        contentType: file.type,
+        base64,
+        title: titleInput.value.trim(),
+        sortOrder: Number(orderInput.value)
+      }
+    });
+
+    if (error) {
+      let details = error.message;
+
+      if (error.context) {
+        try {
+          const response = await error.context.json();
+          details = response.error || response.message || details;
+          if (response.details) details += '\n' + response.details;
+        } catch (_) {}
+      }
+
+      throw new Error(details);
+    }
+
+    if (!data || !data.success) {
+      throw new Error(data?.error || 'Не удалось загрузить фотографию.');
+    }
+
+    message.textContent = 'Фотография успешно загружена!';
+    document.getElementById('uploadForm').reset();
+    orderInput.value = '1';
+
+    await loadWorks();
+
+  } catch (error) {
+    console.error('Ошибка загрузки:', error);
+    message.textContent = 'Ошибка: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
     worksList.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button) return;
