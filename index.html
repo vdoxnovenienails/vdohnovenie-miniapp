@@ -153,6 +153,13 @@
 
     .work-photo { aspect-ratio: 4 / 5; }
 
+    .work-photo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
     .review {
       flex: 0 0 min(78%, 310px);
       min-height: 360px;
@@ -232,15 +239,10 @@
 
     @media (max-width: 600px) {
       nav { display: none; }
-
       .hero-photo { height: 260px; }
-
       section { padding: 35px 0; }
-
       h2 { font-size: 25px; }
-
       .slide { flex-basis: 82%; }
-
       .review { flex-basis: 82%; }
     }
   </style>
@@ -291,23 +293,11 @@
     <section class="container" id="works">
       <h2>Мои работы</h2>
 
-      <div class="slider">
-        <div class="slide">
-          <div class="photo work-photo">Работа 1</div>
-        </div>
-        <div class="slide">
-          <div class="photo work-photo">Работа 2</div>
-        </div>
-        <div class="slide">
-          <div class="photo work-photo">Работа 3</div>
-        </div>
-        <div class="slide">
-          <div class="photo work-photo">Работа 4</div>
-        </div>
+      <div class="slider" id="portfolioSlider">
+        <p class="services-message">Загружаем фотографии...</p>
       </div>
     </section>
 
-    <!-- УСЛУГИ И ЦЕНЫ ИЗ SUPABASE -->
     <section class="container" id="prices">
       <h2>Услуги и цены</h2>
       <div id="servicesList">
@@ -361,7 +351,7 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span>◎</span>@vdoxnovenie_nails
+            <span>◎</span>Нельзяграм
           </a>
         </p>
       </div>
@@ -374,13 +364,19 @@
   </footer>
 
   <script>
-    // Настройки Supabase
     const SUPABASE_URL = 'https://alikdaojnhbdndzvxocg.supabase.co';
-
-    // Вставьте сюда свой публичный publishable key из Supabase.
     const SUPABASE_KEY = 'sb_publishable_dZfk1qgoFDmB8R9edzaDxg_QWECXLMA';
 
-    // Загрузка активных услуг
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[character]);
+    }
+
     async function loadServices() {
       const container = document.getElementById('servicesList');
 
@@ -438,18 +434,68 @@
       }
     }
 
-    // Защита текста из базы при выводе на страницу
-    function escapeHTML(value) {
-      return String(value ?? '').replace(/[&<>"']/g, character => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-      })[character]);
+    // Загрузка фотографий из Supabase Storage
+    async function loadPortfolio() {
+      const container = document.getElementById('portfolioSlider');
+
+      try {
+        const response = await fetch(
+          `${SUPABASE_URL}/rest/v1/portfolio_items?select=id,image_path,title,sort_order&is_active=eq.true&order=sort_order.asc,created_at.desc`,
+          {
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': `Bearer ${SUPABASE_KEY}`
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Ошибка Supabase: ${response.status}`);
+        }
+
+        const items = await response.json();
+
+        if (!items.length) {
+          container.innerHTML =
+            '<p class="services-message">Скоро здесь появятся новые работы.</p>';
+          return;
+        }
+
+        container.innerHTML = items.map(item => {
+          const imagePath = String(item.image_path || '')
+            .split('/')
+            .map(encodeURIComponent)
+            .join('/');
+
+          const imageUrl =
+            `${SUPABASE_URL}/storage/v1/object/public/portfolio/${imagePath}`;
+
+          return `
+            <div class="slide">
+              <div class="photo work-photo">
+                <img
+                  src="${imageUrl}"
+                  alt="${escapeHTML(item.title || 'Работа Екатерины')}"
+                  loading="lazy"
+                >
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (items.length === 1) {
+          container.classList.add('single');
+        } else {
+          container.classList.remove('single');
+        }
+
+      } catch (error) {
+        console.error('Не удалось загрузить работы:', error);
+        container.innerHTML =
+          '<p class="services-message">Не удалось загрузить фотографии. Попробуйте обновить страницу.</p>';
+      }
     }
 
-    // Одна фотография темы — без прокрутки
     function updateThemeSlider() {
       const slider = document.getElementById('themeSlider');
       const slides = slider.querySelectorAll('.slide');
@@ -458,8 +504,8 @@
 
     updateThemeSlider();
     loadServices();
+    loadPortfolio();
 
-    // Подготовка Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
