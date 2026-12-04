@@ -16,9 +16,7 @@
       padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: Arial, sans-serif;
@@ -98,9 +96,7 @@
       font-size: 14px;
     }
 
-    section {
-      padding: 48px 0;
-    }
+    section { padding: 48px 0; }
 
     h2 {
       font-size: 28px;
@@ -124,7 +120,6 @@
       font-size: 14px;
     }
 
-    /* Общая горизонтальная прокрутка */
     .slider {
       display: flex;
       gap: 14px;
@@ -137,9 +132,7 @@
       padding-bottom: 5px;
     }
 
-    .slider::-webkit-scrollbar {
-      display: none;
-    }
+    .slider::-webkit-scrollbar { display: none; }
 
     .slide {
       flex: 0 0 82%;
@@ -147,31 +140,19 @@
       scroll-snap-align: start;
     }
 
-    /* Если фотография только одна */
-    .slider.single {
-      overflow: hidden;
-    }
+    .slider.single { overflow: hidden; }
 
     .slider.single .slide {
       flex-basis: 100%;
       max-width: none;
     }
 
-    /* Тема месяца */
-    .theme-slider {
-      margin-bottom: 18px;
-    }
+    .theme-slider { margin-bottom: 18px; }
 
-    .theme-slide {
-      aspect-ratio: 4 / 3;
-    }
+    .theme-slide { aspect-ratio: 4 / 3; }
 
-    /* Примеры работ */
-    .work-photo {
-      aspect-ratio: 4 / 5;
-    }
+    .work-photo { aspect-ratio: 4 / 5; }
 
-    /* Отзывы */
     .review {
       flex: 0 0 min(78%, 310px);
       min-height: 360px;
@@ -204,14 +185,31 @@
       border-bottom: 1px solid #eee;
     }
 
+    .service-name { font-size: 15px; }
+
+    .service-price {
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .service-description {
+      color: #777;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .services-message {
+      padding: 18px 0;
+      color: #777;
+      font-size: 14px;
+    }
+
     .master-photo {
       height: 300px;
       margin-bottom: 20px;
     }
 
-    .contacts {
-      background: #f7f6f4;
-    }
+    .contacts { background: #f7f6f4; }
 
     .instagram-link {
       display: inline-block;
@@ -233,29 +231,17 @@
     }
 
     @media (max-width: 600px) {
-      nav {
-        display: none;
-      }
+      nav { display: none; }
 
-      .hero-photo {
-        height: 260px;
-      }
+      .hero-photo { height: 260px; }
 
-      section {
-        padding: 35px 0;
-      }
+      section { padding: 35px 0; }
 
-      h2 {
-        font-size: 25px;
-      }
+      h2 { font-size: 25px; }
 
-      .slide {
-        flex-basis: 82%;
-      }
+      .slide { flex-basis: 82%; }
 
-      .review {
-        flex-basis: 82%;
-      }
+      .review { flex-basis: 82%; }
     }
   </style>
 </head>
@@ -283,19 +269,16 @@
       <a class="button" href="#contacts">Записаться</a>
     </div>
 
-    <!-- ТЕМА МЕСЯЦА -->
     <section class="container">
       <h2>Тема месяца</h2>
 
       <div class="theme-card">
         <div class="slider theme-slider" id="themeSlider">
-
           <div class="slide">
             <div class="photo theme-slide">
-              Фото тематической коллекции 1
+              Фото тематической коллекции
             </div>
           </div>
-
         </div>
 
         <h3>Особенное настроение</h3>
@@ -305,73 +288,50 @@
       </div>
     </section>
 
-    <!-- МОИ РАБОТЫ -->
     <section class="container" id="works">
       <h2>Мои работы</h2>
 
       <div class="slider">
-
         <div class="slide">
           <div class="photo work-photo">Работа 1</div>
         </div>
-
         <div class="slide">
           <div class="photo work-photo">Работа 2</div>
         </div>
-
         <div class="slide">
           <div class="photo work-photo">Работа 3</div>
         </div>
-
         <div class="slide">
           <div class="photo work-photo">Работа 4</div>
         </div>
-
       </div>
     </section>
 
-    <!-- УСЛУГИ -->
+    <!-- УСЛУГИ И ЦЕНЫ ИЗ SUPABASE -->
     <section class="container" id="prices">
       <h2>Услуги и цены</h2>
-
-      <div class="service">
-        <span>Маникюр</span>
-        <span>Скоро</span>
-      </div>
-
-      <div class="service">
-        <span>Маникюр с покрытием</span>
-        <span>Скоро</span>
-      </div>
-
-      <div class="service">
-        <span>Дизайн ногтей</span>
-        <span>Скоро</span>
+      <div id="servicesList">
+        <p class="services-message">Загружаем прайс...</p>
       </div>
     </section>
 
-    <!-- ОТЗЫВЫ -->
     <section class="container" id="reviews">
       <h2>Отзывы клиентов</h2>
 
       <div class="slider">
-
         <div class="review">
           <div class="review-photo">
             Здесь будет скриншот отзыва
           </div>
         </div>
-
         <div class="review">
           <div class="review-photo">
             Здесь будет скриншот отзыва
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- О МАСТЕРЕ -->
     <section class="container" id="about">
       <h2>Обо мне</h2>
 
@@ -385,7 +345,6 @@
       </p>
     </section>
 
-    <!-- КОНТАКТЫ -->
     <section class="contacts" id="contacts">
       <div class="container">
         <h2>Буду рада встрече!</h2>
@@ -415,18 +374,90 @@
   </footer>
 
   <script>
-    // Определяем, сколько фотографий в теме месяца.
-    // Одна фотография — без прокрутки.
-    // Несколько фотографий — горизонтальная галерея.
+    // Настройки Supabase
+    const SUPABASE_URL = 'https://alikdaojnhbdndzvxocg.supabase.co';
 
+    // Вставьте сюда свой публичный publishable key из Supabase.
+    const SUPABASE_KEY = 'sb_publishable_dZfk1qgoFDmB8R9edzaDxg_QWECXLMA';
+
+    // Загрузка активных услуг
+    async function loadServices() {
+      const container = document.getElementById('servicesList');
+
+      try {
+        const response = await fetch(
+          `${SUPABASE_URL}/rest/v1/services?select=id,name,description,price,sort_order,is_active&is_active=eq.true&order=sort_order.asc,id.asc`,
+          {
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': `Bearer ${SUPABASE_KEY}`
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Ошибка Supabase: ${response.status}`);
+        }
+
+        const services = await response.json();
+
+        if (!services.length) {
+          container.innerHTML =
+            '<p class="services-message">Сейчас услуги не добавлены.</p>';
+          return;
+        }
+
+        const formatter = new Intl.NumberFormat('ru-RU', {
+          maximumFractionDigits: 0
+        });
+
+        container.innerHTML = services.map(service => {
+          const price = service.price == null
+            ? 'Уточняйте'
+            : `${formatter.format(Number(service.price))} ₽`;
+
+          const description = service.description
+            ? `<div class="service-description">${escapeHTML(service.description)}</div>`
+            : '';
+
+          return `
+            <div class="service">
+              <div>
+                <div class="service-name">${escapeHTML(service.name)}</div>
+                ${description}
+              </div>
+              <div class="service-price">${price}</div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (error) {
+        console.error('Не удалось загрузить услуги:', error);
+        container.innerHTML =
+          '<p class="services-message">Не удалось загрузить прайс. Попробуйте обновить страницу.</p>';
+      }
+    }
+
+    // Защита текста из базы при выводе на страницу
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[character]);
+    }
+
+    // Одна фотография темы — без прокрутки
     function updateThemeSlider() {
       const slider = document.getElementById('themeSlider');
       const slides = slider.querySelectorAll('.slide');
-
       slider.classList.toggle('single', slides.length <= 1);
     }
 
     updateThemeSlider();
+    loadServices();
 
     // Подготовка Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp) {
