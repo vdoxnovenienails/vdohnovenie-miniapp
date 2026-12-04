@@ -367,6 +367,9 @@
     const SUPABASE_URL = 'https://alikdaojnhbdndzvxocg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_dZfk1qgoFDmB8R9edzaDxg_QWECXLMA';
 
+    const GITHUB_IMAGES_URL =
+      'https://vdohnovenienails.github.io/vdohnovenie-miniapp/images/';
+
     function escapeHTML(value) {
       return String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;',
@@ -434,7 +437,8 @@
       }
     }
 
-    // Загрузка фотографий из Supabase Storage
+    // Фотографии хранятся на GitHub Pages.
+    // Supabase используется только для получения списка работ.
     async function loadPortfolio() {
       const container = document.getElementById('portfolioSlider');
 
@@ -467,8 +471,7 @@
             .map(encodeURIComponent)
             .join('/');
 
-          const imageUrl =
-            `${SUPABASE_URL}/storage/v1/object/public/portfolio/${imagePath}`;
+          const imageUrl = GITHUB_IMAGES_URL + imagePath;
 
           return `
             <div class="slide">
@@ -483,11 +486,7 @@
           `;
         }).join('');
 
-        if (items.length === 1) {
-          container.classList.add('single');
-        } else {
-          container.classList.remove('single');
-        }
+        container.classList.toggle('single', items.length === 1);
 
       } catch (error) {
         console.error('Не удалось загрузить работы:', error);
