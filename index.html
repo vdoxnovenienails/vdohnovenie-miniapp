@@ -559,6 +559,20 @@
         behavior: 'smooth'
       });
     }
+    function scrollReviews(direction) {
+  const slider = document.getElementById('reviewsSlider');
+  const review = slider.querySelector('.review');
+
+  if (!review) return;
+
+  const gap = 14;
+  const scrollAmount = review.offsetWidth + gap;
+
+  slider.scrollBy({
+    left: direction * scrollAmount,
+    behavior: 'smooth'
+  });
+}
     function updateThemeSlider() {
       const slider = document.getElementById('themeSlider');
       const slides = slider.querySelectorAll('.slide');
