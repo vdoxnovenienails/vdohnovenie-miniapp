@@ -189,6 +189,16 @@
       grid-column: 2;
     }
 
+    /* Единый размер кнопок в списках */
+
+    .work-actions button {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
     .status {
       font-size: 11px;
       color: #888;
@@ -317,11 +327,6 @@
 
       .work-actions {
         gap: 5px;
-      }
-
-      .work-actions button {
-        padding: 8px 10px;
-        font-size: 12px;
       }
 
       .theme-image {
@@ -505,7 +510,6 @@
   <script>
     const SUPABASE_URL = 'https://alikdaojnhbdndzvxocg.supabase.co';
 
-    // Используется тот же publishable key, что и в предыдущем рабочем файле.
     const SUPABASE_KEY = 'sb_publishable_dZfk1qgoFDmB8R9edzaDxg_QWECXLMA';
 
     const GITHUB_IMAGES_URL =
