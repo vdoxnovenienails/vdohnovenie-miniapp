@@ -328,9 +328,15 @@
     <section class="container" id="works">
       <h2>Мои работы</h2>
 
-      <div class="slider" id="portfolioSlider">
-        <p class="services-message">Загружаем фотографии...</p>
-      </div>
+      <div class="portfolio-wrapper">
+  <button class="slider-arrow left" onclick="scrollPortfolio(-1)" aria-label="Предыдущие работы">‹</button>
+
+  <div class="slider" id="portfolioSlider">
+    <p class="services-message">Загружаем фотографии...</p>
+  </div>
+
+  <button class="slider-arrow right" onclick="scrollPortfolio(1)" aria-label="Следующие работы">›</button>
+</div>
     </section>
 
     <section class="container" id="prices">
