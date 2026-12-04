@@ -131,7 +131,42 @@
       scrollbar-width: none;
       padding-bottom: 5px;
     }
+.portfolio-wrapper {
+  position: relative;
+}
 
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: #333;
+  font-size: 25px;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-arrow.left {
+  left: 8px;
+}
+
+.slider-arrow.right {
+  right: 8px;
+}
+
+@media (max-width: 700px) {
+  .slider-arrow {
+    display: none;
+  }
+}
     .slider::-webkit-scrollbar { display: none; }
 
     .slide {
