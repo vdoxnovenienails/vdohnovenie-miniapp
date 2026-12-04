@@ -346,22 +346,32 @@
       </div>
     </section>
 
-    <section class="container" id="reviews">
-      <h2>Отзывы клиентов</h2>
+   <section class="container" id="reviews">
+  <h2>Отзывы клиентов</h2>
 
-      <div class="slider">
-        <div class="review">
-          <div class="review-photo">
-            Здесь будет скриншот отзыва
-          </div>
-        </div>
-        <div class="review">
-          <div class="review-photo">
-            Здесь будет скриншот отзыва
-          </div>
+  <div class="portfolio-wrapper">
+    <button class="slider-arrow left"
+      onclick="scrollReviews(-1)"
+      aria-label="Предыдущие отзывы">‹</button>
+
+    <div class="slider" id="reviewsSlider">
+      <div class="review">
+        <div class="review-photo">
+          Здесь будет скриншот отзыва
         </div>
       </div>
-    </section>
+      <div class="review">
+        <div class="review-photo">
+          Здесь будет скриншот отзыва
+        </div>
+      </div>
+    </div>
+
+    <button class="slider-arrow right"
+      onclick="scrollReviews(1)"
+      aria-label="Следующие отзывы">›</button>
+  </div>
+</section>
 
     <section class="container" id="about">
       <h2>Обо мне</h2>
