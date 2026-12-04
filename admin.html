@@ -177,6 +177,42 @@
       <div id="worksList" class="message">Загружаем работы...</div>
 
 <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+  <h2>Отзывы клиентов</h2>
+  <p>Управление скриншотами отзывов</p>
+
+  <div id="reviewsList" class="message">
+    Загружаем отзывы...
+  </div>
+
+  <h3>Загрузить новый отзыв</h3>
+
+  <form id="reviewUploadForm">
+    <label for="reviewUploadFile">Выбери скриншот отзыва</label>
+    <input
+      id="reviewUploadFile"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      required
+    >
+
+    <label for="reviewUploadOrder">Порядок отображения</label>
+    <input
+      id="reviewUploadOrder"
+      type="number"
+      min="0"
+      value="1"
+      required
+    >
+
+    <button type="submit" id="reviewUploadButton">
+      Загрузить отзыв
+    </button>
+  </form>
+
+  <div class="message" id="reviewUploadMessage"></div>
+</div>
+
+<div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
   <h2>Загрузить фотографию</h2>
 
   <form id="uploadForm">
