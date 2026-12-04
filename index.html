@@ -213,26 +213,13 @@
 
     .review {
       flex: 0 0 min(78%, 310px);
-      min-height: 360px;
-      background: #f7f6f4;
-      padding: 14px;
       scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      text-align: center;
-      color: #999;
-      font-size: 14px;
     }
 
     .review-photo {
       aspect-ratio: 3 / 4;
       width: 100%;
       background: #eeece9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 15px;
       overflow: hidden;
     }
 
@@ -363,7 +350,6 @@
 
       <div class="theme-card">
         <div class="slider theme-slider" id="themeSlider"></div>
-
         <h3 id="themeTitle"></h3>
         <p class="muted" id="themeDescription"></p>
       </div>
@@ -374,21 +360,17 @@
       <h2>Мои работы</h2>
 
       <div class="portfolio-wrapper">
-        <button
-          class="slider-arrow left"
+        <button class="slider-arrow left"
           onclick="scrollPortfolio(-1)"
-          aria-label="Предыдущие работы"
-        >‹</button>
+          aria-label="Предыдущие работы">‹</button>
 
         <div class="slider" id="portfolioSlider">
           <p class="services-message">Загружаем фотографии...</p>
         </div>
 
-        <button
-          class="slider-arrow right"
+        <button class="slider-arrow right"
           onclick="scrollPortfolio(1)"
-          aria-label="Следующие работы"
-        >›</button>
+          aria-label="Следующие работы">›</button>
       </div>
     </section>
 
@@ -406,31 +388,17 @@
       <h2>Отзывы клиентов</h2>
 
       <div class="portfolio-wrapper">
-        <button
-          class="slider-arrow left"
+        <button class="slider-arrow left"
           onclick="scrollReviews(-1)"
-          aria-label="Предыдущие отзывы"
-        >‹</button>
+          aria-label="Предыдущие отзывы">‹</button>
 
         <div class="slider" id="reviewsSlider">
-          <div class="review">
-            <div class="review-photo">
-              Здесь будет скриншот отзыва
-            </div>
-          </div>
-
-          <div class="review">
-            <div class="review-photo">
-              Здесь будет скриншот отзыва
-            </div>
-          </div>
+          <p class="services-message">Загружаем отзывы...</p>
         </div>
 
-        <button
-          class="slider-arrow right"
+        <button class="slider-arrow right"
           onclick="scrollReviews(1)"
-          aria-label="Следующие отзывы"
-        >›</button>
+          aria-label="Следующие отзывы">›</button>
       </div>
     </section>
 
@@ -459,12 +427,10 @@
         </a>
 
         <p>
-          <a
-            class="instagram-link"
+          <a class="instagram-link"
             href="https://instagram.com/vdoxnovenie_nails"
             target="_blank"
-            rel="noopener noreferrer"
-          >
+            rel="noopener noreferrer">
             <span>♡</span>Нельзяграм
           </a>
         </p>
@@ -478,10 +444,12 @@
   </footer>
 
   <script>
-    const SUPABASE_URL = 'https://alikdaojnhbdndzvxocg.supabase.co';
+    const SUPABASE_URL =
+      'https://alikdaojnhbdndzvxocg.supabase.co';
 
-    const SUPABASE_KEY =
-      'sb_publishable_dZfk1qgoFDmB8R9edzaDxg_QWECXLMA';
+    // ВАЖНО: оставь здесь свой действующий publishable key
+    // из предыдущего index.html.
+    const SUPABASE_KEY = 'ВСТАВЬ СЮДА СВОЙ ТЕКУЩИЙ PUBLISHABLE KEY';
 
     const GITHUB_IMAGES_URL =
       'https://vdoxnovenienails.github.io/vdohnovenie-miniapp/images/';
@@ -498,8 +466,8 @@
 
     function supabaseHeaders() {
       return {
-        'apikey': SUPABASE_KEY,
-        'Authorization': `Bearer ${SUPABASE_KEY}`
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
       };
     }
 
@@ -512,16 +480,14 @@
       return GITHUB_IMAGES_URL + safePath;
     }
 
-    // Загрузка прайса
+    // Прайс
     async function loadServices() {
       const container = document.getElementById('servicesList');
 
       try {
         const response = await fetch(
           `${SUPABASE_URL}/rest/v1/services?select=id,name,description,price,sort_order,is_active&is_active=eq.true&order=sort_order.asc,id.asc`,
-          {
-            headers: supabaseHeaders()
-          }
+          { headers: supabaseHeaders() }
         );
 
         if (!response.ok) {
@@ -555,30 +521,26 @@
                 <div class="service-name">${escapeHTML(service.name)}</div>
                 ${description}
               </div>
-
               <div class="service-price">${price}</div>
             </div>
           `;
         }).join('');
 
       } catch (error) {
-        console.error('Не удалось загрузить услуги:', error);
-
+        console.error('Ошибка загрузки прайса:', error);
         container.innerHTML =
-          '<p class="services-message">Не удалось загрузить прайс. Попробуйте обновить страницу.</p>';
+          '<p class="services-message">Не удалось загрузить прайс.</p>';
       }
     }
 
-    // Загрузка работ
+    // Мои работы
     async function loadPortfolio() {
       const container = document.getElementById('portfolioSlider');
 
       try {
         const response = await fetch(
           `${SUPABASE_URL}/rest/v1/portfolio_items?select=id,image_path,title,sort_order&is_active=eq.true&order=sort_order.asc,created_at.desc`,
-          {
-            headers: supabaseHeaders()
-          }
+          { headers: supabaseHeaders() }
         );
 
         if (!response.ok) {
@@ -593,33 +555,28 @@
           return;
         }
 
-        container.innerHTML = items.map(item => {
-          const imageUrl = githubImageUrl(item.image_path);
-
-          return `
-            <div class="slide">
-              <div class="photo work-photo">
-                <img
-                  src="${imageUrl}"
-                  alt="${escapeHTML(item.title || 'Работа Екатерины')}"
-                  loading="lazy"
-                >
-              </div>
+        container.innerHTML = items.map(item => `
+          <div class="slide">
+            <div class="photo work-photo">
+              <img
+                src="${githubImageUrl(item.image_path)}"
+                alt="${escapeHTML(item.title || 'Работа Екатерины')}"
+                loading="lazy"
+              >
             </div>
-          `;
-        }).join('');
+          </div>
+        `).join('');
 
         container.classList.toggle('single', items.length === 1);
 
       } catch (error) {
-        console.error('Не удалось загрузить работы:', error);
-
+        console.error('Ошибка загрузки работ:', error);
         container.innerHTML =
-          '<p class="services-message">Не удалось загрузить фотографии. Попробуйте обновить страницу.</p>';
+          '<p class="services-message">Не удалось загрузить фотографии.</p>';
       }
     }
 
-    // Загрузка активной темы месяца
+    // Тема месяца
     async function loadMonthlyTheme() {
       const section = document.getElementById('monthlyThemeSection');
       const slider = document.getElementById('themeSlider');
@@ -636,31 +593,24 @@
           String(now.getDate()).padStart(2, '0')
         ].join('-');
 
-        const themesResponse = await fetch(
+        const response = await fetch(
           `${SUPABASE_URL}/rest/v1/monthly_themes?select=id,title,description,starts_on,ends_on,is_active&is_active=eq.true&starts_on=lte.${today}&ends_on=gte.${today}&order=starts_on.desc&limit=1`,
-          {
-            headers: supabaseHeaders()
-          }
+          { headers: supabaseHeaders() }
         );
 
-        if (!themesResponse.ok) {
-          throw new Error(`Ошибка загрузки темы: ${themesResponse.status}`);
+        if (!response.ok) {
+          throw new Error(`Ошибка загрузки темы: ${response.status}`);
         }
 
-        const themes = await themesResponse.json();
+        const themes = await response.json();
 
-        if (!themes.length) {
-          console.log('Сейчас нет действующей темы месяца.');
-          return;
-        }
+        if (!themes.length) return;
 
         const theme = themes[0];
 
         const imagesResponse = await fetch(
           `${SUPABASE_URL}/rest/v1/monthly_theme_images?select=id,image_path,sort_order&theme_id=eq.${encodeURIComponent(theme.id)}&order=sort_order.asc,created_at.asc`,
-          {
-            headers: supabaseHeaders()
-          }
+          { headers: supabaseHeaders() }
         );
 
         if (!imagesResponse.ok) {
@@ -669,26 +619,19 @@
 
         const images = await imagesResponse.json();
 
-        if (!images.length) {
-          console.log('У действующей темы пока нет фотографий.');
-          return;
-        }
+        if (!images.length) return;
 
-        slider.innerHTML = images.map(item => {
-          const imageUrl = githubImageUrl(item.image_path);
-
-          return `
-            <div class="slide">
-              <div class="photo theme-slide">
-                <img
-                  src="${imageUrl}"
-                  alt="${escapeHTML(theme.title)}"
-                  loading="lazy"
-                >
-              </div>
+        slider.innerHTML = images.map(item => `
+          <div class="slide">
+            <div class="photo theme-slide">
+              <img
+                src="${githubImageUrl(item.image_path)}"
+                alt="${escapeHTML(theme.title)}"
+                loading="lazy"
+              >
             </div>
-          `;
-        }).join('');
+          </div>
+        `).join('');
 
         slider.classList.toggle('single', images.length === 1);
 
@@ -698,8 +641,51 @@
         section.hidden = false;
 
       } catch (error) {
-        console.error('Не удалось загрузить тему месяца:', error);
+        console.error('Ошибка загрузки темы месяца:', error);
         section.hidden = true;
+      }
+    }
+
+    // Отзывы клиентов
+    async function loadReviews() {
+      const container = document.getElementById('reviewsSlider');
+
+      try {
+        const response = await fetch(
+          `${SUPABASE_URL}/rest/v1/reviews?select=id,image_path,sort_order&is_active=eq.true&order=sort_order.asc,created_at.asc`,
+          { headers: supabaseHeaders() }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Ошибка Supabase: ${response.status}`);
+        }
+
+        const reviews = await response.json();
+
+        if (!reviews.length) {
+          container.innerHTML =
+            '<p class="services-message">Скоро здесь появятся отзывы клиентов.</p>';
+          return;
+        }
+
+        container.innerHTML = reviews.map(review => `
+          <div class="review">
+            <div class="review-photo">
+              <img
+                src="${githubImageUrl(review.image_path)}"
+                alt="Отзыв клиента"
+                loading="lazy"
+              >
+            </div>
+          </div>
+        `).join('');
+
+        container.classList.toggle('single', reviews.length === 1);
+
+      } catch (error) {
+        console.error('Ошибка загрузки отзывов:', error);
+        container.innerHTML =
+          '<p class="services-message">Не удалось загрузить отзывы.</p>';
       }
     }
 
@@ -733,6 +719,7 @@
     loadServices();
     loadPortfolio();
     loadMonthlyTheme();
+    loadReviews();
 
     // Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp) {
