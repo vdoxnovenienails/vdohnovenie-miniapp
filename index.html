@@ -16,11 +16,16 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: Arial, sans-serif;
       color: #292929;
       background: #fff;
       line-height: 1.5;
+      overflow-x: hidden;
     }
 
     a {
@@ -108,11 +113,6 @@
       padding: 18px;
     }
 
-    .theme-photo {
-      height: 240px;
-      margin-bottom: 18px;
-    }
-
     .theme-card h3 {
       font-size: 22px;
       font-weight: 500;
@@ -124,14 +124,76 @@
       font-size: 14px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    /* Общая горизонтальная прокрутка */
+    .slider {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 5px;
     }
 
+    .slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide {
+      flex: 0 0 82%;
+      max-width: 360px;
+      scroll-snap-align: start;
+    }
+
+    /* Если фотография только одна */
+    .slider.single {
+      overflow: hidden;
+    }
+
+    .slider.single .slide {
+      flex-basis: 100%;
+      max-width: none;
+    }
+
+    /* Тема месяца */
+    .theme-slider {
+      margin-bottom: 18px;
+    }
+
+    .theme-slide {
+      aspect-ratio: 4 / 3;
+    }
+
+    /* Примеры работ */
     .work-photo {
       aspect-ratio: 4 / 5;
+    }
+
+    /* Отзывы */
+    .review {
+      flex: 0 0 min(78%, 310px);
+      min-height: 360px;
+      background: #f7f6f4;
+      padding: 14px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .review-photo {
+      aspect-ratio: 3 / 4;
+      width: 100%;
+      background: #eeece9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
     }
 
     .service {
@@ -142,13 +204,6 @@
       border-bottom: 1px solid #eee;
     }
 
-    .review {
-      background: #f7f6f4;
-      padding: 22px;
-      margin-bottom: 12px;
-      font-size: 14px;
-    }
-
     .master-photo {
       height: 300px;
       margin-bottom: 20px;
@@ -156,6 +211,18 @@
 
     .contacts {
       background: #f7f6f4;
+    }
+
+    .instagram-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .instagram-link span {
+      margin-right: 6px;
+      font-size: 17px;
     }
 
     footer {
@@ -177,11 +244,24 @@
       section {
         padding: 35px 0;
       }
+
+      h2 {
+        font-size: 25px;
+      }
+
+      .slide {
+        flex-basis: 82%;
+      }
+
+      .review {
+        flex-basis: 82%;
+      }
     }
   </style>
 </head>
 
 <body>
+
   <header class="container">
     <div class="logo">Вдохновение</div>
     <nav>
@@ -193,72 +273,141 @@
   </header>
 
   <main>
+
     <div class="container hero">
-      <div class="photo hero-photo">Фото красивого маникюра</div>
+      <div class="photo hero-photo">
+        Фото красивого маникюра
+      </div>
       <h1>Маникюр с любовью к деталям</h1>
       <p class="subtitle">Екатерина · мастер маникюра</p>
       <a class="button" href="#contacts">Записаться</a>
     </div>
 
+    <!-- ТЕМА МЕСЯЦА -->
     <section class="container">
       <h2>Тема месяца</h2>
+
       <div class="theme-card">
-        <div class="photo theme-photo">Фото тематической коллекции</div>
+        <div class="slider theme-slider" id="themeSlider">
+
+          <div class="slide">
+            <div class="photo theme-slide">
+              Фото тематической коллекции 1
+            </div>
+          </div>
+
+        </div>
+
         <h3>Особенное настроение</h3>
-        <p class="muted">Новая коллекция маникюра. Скоро здесь появятся работы Екатерины.</p>
+        <p class="muted">
+          Новая коллекция маникюра. Скоро здесь появятся работы Екатерины.
+        </p>
       </div>
     </section>
 
+    <!-- МОИ РАБОТЫ -->
     <section class="container" id="works">
       <h2>Мои работы</h2>
-      <div class="grid">
-        <div class="photo work-photo">Работа 1</div>
-        <div class="photo work-photo">Работа 2</div>
-        <div class="photo work-photo">Работа 3</div>
-        <div class="photo work-photo">Работа 4</div>
+
+      <div class="slider">
+
+        <div class="slide">
+          <div class="photo work-photo">Работа 1</div>
+        </div>
+
+        <div class="slide">
+          <div class="photo work-photo">Работа 2</div>
+        </div>
+
+        <div class="slide">
+          <div class="photo work-photo">Работа 3</div>
+        </div>
+
+        <div class="slide">
+          <div class="photo work-photo">Работа 4</div>
+        </div>
+
       </div>
     </section>
 
+    <!-- УСЛУГИ -->
     <section class="container" id="prices">
       <h2>Услуги и цены</h2>
+
       <div class="service">
         <span>Маникюр</span>
         <span>Скоро</span>
       </div>
+
       <div class="service">
         <span>Маникюр с покрытием</span>
         <span>Скоро</span>
       </div>
+
       <div class="service">
         <span>Дизайн ногтей</span>
         <span>Скоро</span>
       </div>
     </section>
 
+    <!-- ОТЗЫВЫ -->
     <section class="container" id="reviews">
       <h2>Отзывы клиентов</h2>
-      <div class="review">Здесь появится отзыв клиента.</div>
-      <div class="review">Здесь появится ещё один отзыв.</div>
+
+      <div class="slider">
+
+        <div class="review">
+          <div class="review-photo">
+            Здесь будет скриншот отзыва
+          </div>
+        </div>
+
+        <div class="review">
+          <div class="review-photo">
+            Здесь будет скриншот отзыва
+          </div>
+        </div>
+
+      </div>
     </section>
 
+    <!-- О МАСТЕРЕ -->
     <section class="container" id="about">
       <h2>Обо мне</h2>
-      <div class="photo master-photo">Фото Екатерины</div>
-      <p class="muted">Меня зовут Екатерина. Добро пожаловать в моё пространство красоты и заботы о себе.</p>
+
+      <div class="photo master-photo">
+        Фото Екатерины
+      </div>
+
+      <p class="muted">
+        Меня зовут Екатерина. Добро пожаловать в моё пространство
+        красоты и заботы о себе.
+      </p>
     </section>
 
+    <!-- КОНТАКТЫ -->
     <section class="contacts" id="contacts">
       <div class="container">
         <h2>Буду рада встрече!</h2>
         <p class="muted">Запись на маникюр — в Telegram.</p>
-        <a class="button" href="https://t.me/">Написать мастеру</a>
-        <p style="margin-top: 20px">
-          <a href="https://instagram.com/vdoxnovenie_nails" target="_blank">
-            Instagram
+
+        <a class="button" href="https://t.me/">
+          Написать мастеру
+        </a>
+
+        <p>
+          <a
+            class="instagram-link"
+            href="https://instagram.com/vdoxnovenie_nails"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>◎</span>@vdoxnovenie_nails
           </a>
         </p>
       </div>
     </section>
+
   </main>
 
   <footer>
@@ -266,10 +415,25 @@
   </footer>
 
   <script>
+    // Определяем, сколько фотографий в теме месяца.
+    // Одна фотография — без прокрутки.
+    // Несколько фотографий — горизонтальная галерея.
+
+    function updateThemeSlider() {
+      const slider = document.getElementById('themeSlider');
+      const slides = slider.querySelectorAll('.slide');
+
+      slider.classList.toggle('single', slides.length <= 1);
+    }
+
+    updateThemeSlider();
+
+    // Подготовка Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
   </script>
+
 </body>
 </html>
