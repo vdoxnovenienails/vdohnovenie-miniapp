@@ -39,7 +39,9 @@
     }
 
     input {
+      display: block;
       width: 100%;
+      min-width: 0;
       padding: 12px;
       margin: 7px 0 14px;
       border: 1px solid #ddd;
@@ -101,13 +103,29 @@
       background: #eee;
     }
 
+    /* Поля названия и порядка */
     .work-fields {
       display: grid;
-      grid-template-columns: 1fr 100px;
-      gap: 10px;
+      grid-template-columns: minmax(0, 1fr) 110px;
+      gap: 12px;
+      align-items: start;
+      width: 100%;
     }
 
-    .work-fields input { margin-bottom: 8px; }
+    .work-fields > div {
+      min-width: 0;
+    }
+
+    .work-fields label {
+      display: block;
+      margin-bottom: 0;
+    }
+
+    .work-fields input {
+      width: 100%;
+      min-width: 0;
+      margin: 7px 0 8px;
+    }
 
     .work-actions {
       display: flex;
@@ -132,8 +150,14 @@
     }
 
     @media (max-width: 480px) {
+      body { padding: 16px 10px; }
       .panel { padding: 18px; }
-      .work-fields { grid-template-columns: 1fr 80px; }
+
+      .work-fields {
+        grid-template-columns: minmax(0, 1fr) 90px;
+        gap: 8px;
+      }
+
       .topline { align-items: flex-start; }
     }
   </style>
@@ -212,39 +236,6 @@
         </form>
 
         <div class="message" id="uploadMessage"></div>
-      </div>
-
-      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
-        <h2>Добавить фотографию</h2>
-
-        <form id="addForm">
-          <label for="imagePath">Путь к файлу</label>
-          <input
-            id="imagePath"
-            placeholder="works/photo.jpg"
-            required
-          >
-
-          <label for="imageTitle">Название работы</label>
-          <input
-            id="imageTitle"
-            placeholder="Например, Нежный маникюр"
-            required
-          >
-
-          <label for="imageOrder">Порядок отображения</label>
-          <input
-            id="imageOrder"
-            type="number"
-            value="1"
-            min="0"
-            required
-          >
-
-          <button type="submit" id="addButton">Добавить работу</button>
-        </form>
-
-        <div class="message" id="addMessage"></div>
       </div>
 
       <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
@@ -518,56 +509,6 @@
       showLogin();
     });
 
-    // Ручное добавление работы из уже загруженного файла
-    document.getElementById('addForm').addEventListener('submit', async event => {
-      event.preventDefault();
-
-      const button = document.getElementById('addButton');
-      const message = document.getElementById('addMessage');
-
-      const imagePath = document.getElementById('imagePath').value.trim();
-      const title = document.getElementById('imageTitle').value.trim();
-      const sortOrder = Number(document.getElementById('imageOrder').value);
-
-      if (
-        imagePath.startsWith('/') ||
-        imagePath.includes('..') ||
-        imagePath.includes('://') ||
-        !imagePath.startsWith('works/')
-      ) {
-        message.textContent =
-          'Укажи относительный путь к файлу, например works/photo.jpg';
-        return;
-      }
-
-      button.disabled = true;
-      message.textContent = 'Добавляем фотографию...';
-
-      try {
-        const { error } = await db
-          .from('portfolio_items')
-          .insert({
-            image_path: imagePath,
-            title,
-            sort_order: sortOrder,
-            is_active: true
-          });
-
-        if (error) throw error;
-
-        message.textContent = 'Работа добавлена.';
-        document.getElementById('addForm').reset();
-        document.getElementById('imageOrder').value = '1';
-
-        await loadWorks();
-
-      } catch (error) {
-        message.textContent = 'Ошибка: ' + error.message;
-      } finally {
-        button.disabled = false;
-      }
-    });
-
     // Загрузка новой работы
     document.getElementById('uploadForm').addEventListener('submit', async event => {
       event.preventDefault();
@@ -778,6 +719,10 @@
       const id = button.dataset.id;
       const work = button.closest('.work');
 
+      if (button.classList.contains('delete-button')) {
+        if (!confirm('Удалить запись о работе из галереи?')) return;
+      }
+
       button.disabled = true;
 
       try {
@@ -811,8 +756,6 @@
         }
 
         if (button.classList.contains('delete-button')) {
-          if (!confirm('Удалить запись о работе из галереи?')) return;
-
           const { error } = await db
             .from('portfolio_items')
             .delete()
@@ -836,6 +779,12 @@
 
       const id = button.dataset.id;
       const review = button.closest('.work');
+
+      if (button.classList.contains('delete-button')) {
+        if (!confirm('Удалить запись об отзыве? Сам файл в GitHub останется.')) {
+          return;
+        }
+      }
 
       button.disabled = true;
 
@@ -867,10 +816,6 @@
         }
 
         if (button.classList.contains('delete-button')) {
-          if (!confirm('Удалить запись об отзыве? Сам файл в GitHub останется.')) {
-            return;
-          }
-
           const { error } = await db
             .from('reviews')
             .delete()
