@@ -535,7 +535,20 @@
           '<p class="services-message">Не удалось загрузить фотографии. Попробуйте обновить страницу.</p>';
       }
     }
+    function scrollPortfolio(direction) {
+      const slider = document.getElementById('portfolioSlider');
+      const slide = slider.querySelector('.slide');
 
+      if (!slide) return;
+
+      const gap = 14;
+      const scrollAmount = slide.offsetWidth + gap;
+
+      slider.scrollBy({
+        left: direction * scrollAmount,
+        behavior: 'smooth'
+      });
+    }
     function updateThemeSlider() {
       const slider = document.getElementById('themeSlider');
       const slides = slider.querySelectorAll('.slide');
