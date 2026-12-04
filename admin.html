@@ -38,7 +38,7 @@
       border-radius: 8px;
     }
 
-    input {
+    input, textarea, select {
       display: block;
       width: 100%;
       min-width: 0;
@@ -47,6 +47,13 @@
       border: 1px solid #ddd;
       border-radius: 4px;
       font-size: 15px;
+      font-family: inherit;
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
     }
 
     label { font-size: 14px; }
@@ -67,7 +74,6 @@
     }
 
     button.danger { background: #a33; }
-
     button:disabled { opacity: .5; cursor: wait; }
 
     .message {
@@ -86,14 +92,17 @@
       gap: 12px;
     }
 
-    .work {
+    .work, .theme-item {
       border-top: 1px solid #eee;
       padding: 18px 0;
     }
 
-    .work:first-child { border-top: 0; }
+    .work:first-child,
+    .theme-item:first-child {
+      border-top: 0;
+    }
 
-    .work img {
+    .work img, .theme-image img {
       width: 100%;
       max-width: 180px;
       aspect-ratio: 4 / 5;
@@ -103,7 +112,6 @@
       background: #eee;
     }
 
-    /* Поля названия и порядка */
     .work-fields {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 110px;
@@ -112,13 +120,10 @@
       width: 100%;
     }
 
-    .work-fields > div {
-      min-width: 0;
-    }
+    .work-fields > div { min-width: 0; }
 
     .work-fields label {
       display: block;
-      margin-bottom: 0;
     }
 
     .work-fields input {
@@ -149,6 +154,26 @@
       border-radius: 4px;
     }
 
+    .theme-dates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .theme-dates > div { min-width: 0; }
+
+    .theme-image {
+      border-top: 1px solid #eee;
+      padding: 14px 0;
+    }
+
+    .theme-image:first-child { border-top: 0; }
+
+    .theme-image img {
+      max-width: 140px;
+      aspect-ratio: 4 / 5;
+    }
+
     @media (max-width: 480px) {
       body { padding: 16px 10px; }
       .panel { padding: 18px; }
@@ -158,6 +183,7 @@
         gap: 8px;
       }
 
+      .theme-dates { gap: 8px; }
       .topline { align-items: flex-start; }
     }
   </style>
@@ -195,9 +221,6 @@
 
       <div class="hint">
         Фотографии работ хранятся в GitHub, в папке images/works.
-        <br>
-        Путь к файлу указывается относительно папки images,
-        например: <strong>works/test.jpg</strong>
       </div>
 
       <div id="worksList" class="message">Загружаем работы...</div>
@@ -207,28 +230,15 @@
 
         <form id="uploadForm">
           <label for="uploadFile">Выбери фотографию</label>
-          <input
-            id="uploadFile"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            required
-          >
+          <input id="uploadFile" type="file"
+            accept="image/jpeg,image/png,image/webp" required>
 
           <label for="uploadTitle">Название работы</label>
-          <input
-            id="uploadTitle"
-            placeholder="Например, Нежный маникюр"
-            required
-          >
+          <input id="uploadTitle"
+            placeholder="Например, Нежный маникюр" required>
 
           <label for="uploadOrder">Порядок отображения</label>
-          <input
-            id="uploadOrder"
-            type="number"
-            min="0"
-            value="1"
-            required
-          >
+          <input id="uploadOrder" type="number" min="0" value="1" required>
 
           <button type="submit" id="uploadButton">
             Загрузить фотографию
@@ -250,21 +260,12 @@
 
         <form id="reviewUploadForm">
           <label for="reviewUploadFile">Выбери скриншот отзыва</label>
-          <input
-            id="reviewUploadFile"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            required
-          >
+          <input id="reviewUploadFile" type="file"
+            accept="image/jpeg,image/png,image/webp" required>
 
           <label for="reviewUploadOrder">Порядок отображения</label>
-          <input
-            id="reviewUploadOrder"
-            type="number"
-            min="0"
-            value="1"
-            required
-          >
+          <input id="reviewUploadOrder" type="number"
+            min="0" value="1" required>
 
           <button type="submit" id="reviewUploadButton">
             Загрузить отзыв
@@ -272,6 +273,68 @@
         </form>
 
         <div class="message" id="reviewUploadMessage"></div>
+      </div>
+
+      <!-- ТЕМА МЕСЯЦА -->
+      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+        <h2>Тема месяца</h2>
+        <p>Создание и управление актуальными дизайнами</p>
+
+        <h3>Создать новую тему</h3>
+
+        <form id="themeCreateForm">
+          <label for="themeTitle">Название темы</label>
+          <input id="themeTitle"
+            placeholder="Например, Нежная весна" required>
+
+          <label for="themeDescription">Описание темы</label>
+          <textarea id="themeDescription"
+            placeholder="Расскажи о дизайнах этой темы"></textarea>
+
+          <div class="theme-dates">
+            <div>
+              <label for="themeStart">Начало показа</label>
+              <input id="themeStart" type="date" required>
+            </div>
+
+            <div>
+              <label for="themeEnd">Окончание показа</label>
+              <input id="themeEnd" type="date" required>
+            </div>
+          </div>
+
+          <button type="submit" id="themeCreateButton">
+            Создать тему
+          </button>
+        </form>
+
+        <div class="message" id="themeCreateMessage"></div>
+
+        <h3>Загрузить фотографии темы</h3>
+
+        <form id="themeUploadForm">
+          <label for="themeSelect">Выбери тему</label>
+          <select id="themeSelect" required>
+            <option value="">Сначала создай тему</option>
+          </select>
+
+          <label for="themeUploadFile">Выбери фотографию</label>
+          <input id="themeUploadFile" type="file"
+            accept="image/jpeg,image/png,image/webp" required>
+
+          <label for="themeUploadOrder">Порядок отображения</label>
+          <input id="themeUploadOrder" type="number"
+            min="0" value="1" required>
+
+          <button type="submit" id="themeUploadButton">
+            Загрузить фотографию темы
+          </button>
+        </form>
+
+        <div class="message" id="themeUploadMessage"></div>
+
+        <h3>Созданные темы</h3>
+        <div id="themesList" class="message">Загружаем темы...</div>
       </div>
     </section>
   </main>
@@ -290,6 +353,9 @@
     const loginMessage = document.getElementById('loginMessage');
     const worksList = document.getElementById('worksList');
     const reviewsList = document.getElementById('reviewsList');
+    const themesList = document.getElementById('themesList');
+
+    let themesCache = [];
 
     function escapeHTML(value) {
       return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -326,7 +392,81 @@
       }
     }
 
-    // Загрузка списка работ
+    function imageUrl(path) {
+      return GITHUB_IMAGES_URL + String(path || '')
+        .split('/')
+        .map(encodeURIComponent)
+        .join('/');
+    }
+
+    function validateFile(file) {
+      if (!file) throw new Error('Сначала выбери фотографию.');
+
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        throw new Error('Выбери JPG, PNG или WebP.');
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('Размер фотографии не должен превышать 5 МБ.');
+      }
+    }
+
+    async function fileToBase64(file) {
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          const result = String(reader.result);
+          resolve(result.split(',')[1]);
+        };
+
+        reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function makeFileName(file, prefix) {
+      const extensions = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp'
+      };
+
+      const originalName = file.name.replace(/\.[^.]+$/, '');
+      const safeName = originalName
+        .replace(/[^a-zA-Z0-9_-]/g, '-')
+        .slice(0, 60) || prefix;
+
+      return `${Date.now()}-${safeName}.${extensions[file.type]}`;
+    }
+
+    async function uploadImage(body) {
+      const { data, error } = await db.functions.invoke('upload-to-github', {
+        body
+      });
+
+      if (error) {
+        let details = error.message;
+
+        if (error.context) {
+          try {
+            const response = await error.context.json();
+            details = response.error || response.message || details;
+            if (response.details) details += '\n' + response.details;
+          } catch (_) {}
+        }
+
+        throw new Error(details);
+      }
+
+      if (!data || !data.success) {
+        throw new Error(data?.error || 'Не удалось загрузить фотографию.');
+      }
+
+      return data;
+    }
+
+    // РАБОТЫ
     async function loadWorks() {
       worksList.textContent = 'Загружаем работы...';
 
@@ -345,62 +485,40 @@
         return;
       }
 
-      worksList.innerHTML = data.map(item => {
-        const imagePath = String(item.image_path || '')
-          .split('/')
-          .map(encodeURIComponent)
-          .join('/');
+      worksList.innerHTML = data.map(item => `
+        <div class="work" data-id="${escapeHTML(item.id)}">
+          <img src="${escapeHTML(imageUrl(item.image_path))}"
+            alt="${escapeHTML(item.title)}" loading="lazy"
+            onerror="this.style.display='none'">
 
-        const imageUrl = GITHUB_IMAGES_URL + imagePath;
-
-        return `
-          <div class="work" data-id="${escapeHTML(item.id)}">
-            <img
-              src="${escapeHTML(imageUrl)}"
-              alt="${escapeHTML(item.title)}"
-              loading="lazy"
-              onerror="this.style.display='none'"
-            >
-
-            <div class="work-fields">
-              <div>
-                <label>Название</label>
-                <input class="title-input" value="${escapeHTML(item.title)}">
-              </div>
-
-              <div>
-                <label>Порядок</label>
-                <input class="order-input" type="number" min="0"
-                  value="${Number(item.sort_order) || 0}">
-              </div>
+          <div class="work-fields">
+            <div>
+              <label>Название</label>
+              <input class="title-input" value="${escapeHTML(item.title)}">
             </div>
-
-            <p class="status">
-              Файл: ${escapeHTML(item.image_path)}
-            </p>
-
-            <div class="work-actions">
-              <button class="save-button" data-id="${escapeHTML(item.id)}">
-                Сохранить
-              </button>
-
-              <button class="toggle-button secondary"
-                data-id="${escapeHTML(item.id)}"
-                data-active="${item.is_active}">
-                ${item.is_active ? 'Скрыть' : 'Показать'}
-              </button>
-
-              <button class="delete-button danger"
-                data-id="${escapeHTML(item.id)}">
-                Удалить запись
-              </button>
+            <div>
+              <label>Порядок</label>
+              <input class="order-input" type="number" min="0"
+                value="${Number(item.sort_order) || 0}">
             </div>
           </div>
-        `;
-      }).join('');
+
+          <p class="status">Файл: ${escapeHTML(item.image_path)}</p>
+
+          <div class="work-actions">
+            <button class="save-button" data-id="${escapeHTML(item.id)}">Сохранить</button>
+            <button class="toggle-button secondary"
+              data-id="${escapeHTML(item.id)}" data-active="${item.is_active}">
+              ${item.is_active ? 'Скрыть' : 'Показать'}
+            </button>
+            <button class="delete-button danger"
+              data-id="${escapeHTML(item.id)}">Удалить запись</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    // Загрузка списка отзывов
+    // ОТЗЫВЫ
     async function loadReviews() {
       reviewsList.textContent = 'Загружаем отзывы...';
 
@@ -419,57 +537,158 @@
         return;
       }
 
-      reviewsList.innerHTML = data.map(item => {
-        const imagePath = String(item.image_path || '')
-          .split('/')
-          .map(encodeURIComponent)
-          .join('/');
+      reviewsList.innerHTML = data.map(item => `
+        <div class="work" data-id="${escapeHTML(item.id)}">
+          <img src="${escapeHTML(imageUrl(item.image_path))}"
+            alt="Отзыв клиента" loading="lazy"
+            onerror="this.style.display='none'">
 
-        const imageUrl = GITHUB_IMAGES_URL + imagePath;
+          <div class="work-fields">
+            <div>
+              <label>Порядок отображения</label>
+              <input class="order-input" type="number" min="0"
+                value="${Number(item.sort_order) || 0}">
+            </div>
+          </div>
+
+          <p class="status">Файл: ${escapeHTML(item.image_path)}</p>
+
+          <div class="work-actions">
+            <button class="save-button" data-id="${escapeHTML(item.id)}">Сохранить</button>
+            <button class="toggle-button secondary"
+              data-id="${escapeHTML(item.id)}" data-active="${item.is_active}">
+              ${item.is_active ? 'Скрыть' : 'Показать'}
+            </button>
+            <button class="delete-button danger"
+              data-id="${escapeHTML(item.id)}">Удалить запись</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ТЕМЫ
+    async function loadThemes() {
+      themesList.textContent = 'Загружаем темы...';
+
+      const { data: themes, error } = await db
+        .from('monthly_themes')
+        .select('id,title,description,starts_on,ends_on,is_active')
+        .order('starts_on', { ascending: false });
+
+      if (error) {
+        themesList.textContent = 'Не удалось загрузить темы: ' + error.message;
+        return;
+      }
+
+      themesCache = themes || [];
+
+      const select = document.getElementById('themeSelect');
+      const selectedValue = select.value;
+
+      select.innerHTML = '<option value="">Выбери тему</option>' +
+        themesCache.map(theme => `
+          <option value="${escapeHTML(theme.id)}">
+            ${escapeHTML(theme.title)}
+          </option>
+        `).join('');
+
+      if (themesCache.some(theme => theme.id === selectedValue)) {
+        select.value = selectedValue;
+      }
+
+      if (!themesCache.length) {
+        themesList.textContent = 'Пока нет созданных тем.';
+        return;
+      }
+
+      const { data: images, error: imagesError } = await db
+        .from('monthly_theme_images')
+        .select('id,theme_id,image_path,sort_order')
+        .order('sort_order', { ascending: true });
+
+      if (imagesError) {
+        themesList.textContent =
+          'Не удалось загрузить фотографии тем: ' + imagesError.message;
+        return;
+      }
+
+      themesList.innerHTML = themesCache.map(theme => {
+        const themeImages = (images || []).filter(
+          image => image.theme_id === theme.id
+        );
 
         return `
-          <div class="work" data-id="${escapeHTML(item.id)}">
-            <img
-              src="${escapeHTML(imageUrl)}"
-              alt="Отзыв клиента"
-              loading="lazy"
-              onerror="this.style.display='none'"
-            >
+          <div class="theme-item" data-id="${escapeHTML(theme.id)}">
+            <h3>${escapeHTML(theme.title)}</h3>
 
-            <div class="work-fields">
+            <p class="status">
+              ${theme.is_active ? 'Тема включена' : 'Тема отключена'}
+            </p>
+
+            <label>Название темы</label>
+            <input class="theme-title"
+              value="${escapeHTML(theme.title)}">
+
+            <label>Описание</label>
+            <textarea class="theme-description">${escapeHTML(theme.description || '')}</textarea>
+
+            <div class="theme-dates">
               <div>
-                <label>Порядок отображения</label>
-                <input class="order-input" type="number" min="0"
-                  value="${Number(item.sort_order) || 0}">
+                <label>Начало показа</label>
+                <input class="theme-start" type="date"
+                  value="${escapeHTML(theme.starts_on || '')}">
+              </div>
+              <div>
+                <label>Окончание показа</label>
+                <input class="theme-end" type="date"
+                  value="${escapeHTML(theme.ends_on || '')}">
               </div>
             </div>
 
-            <p class="status">
-              Файл: ${escapeHTML(item.image_path)}
-            </p>
-
             <div class="work-actions">
-              <button class="save-button" data-id="${escapeHTML(item.id)}">
-                Сохранить
+              <button class="theme-save-button" data-id="${escapeHTML(theme.id)}">
+                Сохранить изменения
               </button>
 
-              <button class="toggle-button secondary"
-                data-id="${escapeHTML(item.id)}"
-                data-active="${item.is_active}">
-                ${item.is_active ? 'Скрыть' : 'Показать'}
-              </button>
-
-              <button class="delete-button danger"
-                data-id="${escapeHTML(item.id)}">
-                Удалить запись
+              <button class="theme-toggle-button secondary"
+                data-id="${escapeHTML(theme.id)}"
+                data-active="${theme.is_active}">
+                ${theme.is_active ? 'Отключить тему' : 'Включить тему'}
               </button>
             </div>
+
+            <h3>Фотографии темы</h3>
+
+            ${themeImages.length ? themeImages.map(image => `
+              <div class="theme-image" data-image-id="${escapeHTML(image.id)}">
+                <img src="${escapeHTML(imageUrl(image.image_path))}"
+                  alt="Фотография темы" loading="lazy"
+                  onerror="this.style.display='none'">
+
+                <p class="status">${escapeHTML(image.image_path)}</p>
+
+                <div class="work-fields">
+                  <div>
+                    <label>Порядок</label>
+                    <input class="image-order" type="number" min="0"
+                      value="${Number(image.sort_order) || 0}">
+                  </div>
+                </div>
+
+                <div class="work-actions">
+                  <button class="theme-image-save secondary"
+                    data-id="${escapeHTML(image.id)}">Сохранить порядок</button>
+                  <button class="theme-image-delete danger"
+                    data-id="${escapeHTML(image.id)}">Удалить запись</button>
+                </div>
+              </div>
+            `).join('') : '<p>Фотографии пока не загружены.</p>'}
           </div>
         `;
       }).join('');
     }
 
-    // Вход администратора
+    // ВХОД
     document.getElementById('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
 
@@ -493,7 +712,8 @@
 
         await Promise.all([
           loadWorks(),
-          loadReviews()
+          loadReviews(),
+          loadThemes()
         ]);
 
       } catch (error) {
@@ -503,36 +723,157 @@
       }
     });
 
-    // Выход
+    // ВЫХОД
     document.getElementById('logoutButton').addEventListener('click', async () => {
       await db.auth.signOut();
       showLogin();
     });
 
-    // Загрузка новой работы
+    // ЗАГРУЗКА РАБОТ
     document.getElementById('uploadForm').addEventListener('submit', async event => {
       event.preventDefault();
 
-      const fileInput = document.getElementById('uploadFile');
-      const titleInput = document.getElementById('uploadTitle');
-      const orderInput = document.getElementById('uploadOrder');
+      const file = document.getElementById('uploadFile').files[0];
+      const title = document.getElementById('uploadTitle').value.trim();
+      const sortOrder = Number(document.getElementById('uploadOrder').value);
       const button = document.getElementById('uploadButton');
       const message = document.getElementById('uploadMessage');
 
-      const file = fileInput.files[0];
+      button.disabled = true;
+      message.textContent = 'Подготавливаем фотографию...';
 
-      if (!file) {
-        message.textContent = 'Сначала выбери фотографию.';
+      try {
+        validateFile(file);
+
+        const base64 = await fileToBase64(file);
+        const fileName = makeFileName(file, 'photo');
+
+        message.textContent = 'Загружаем фотографию на сервер...';
+
+        await uploadImage({
+          type: 'works',
+          fileName,
+          contentType: file.type,
+          base64,
+          title,
+          sortOrder
+        });
+
+        message.textContent = 'Фотография успешно загружена!';
+        document.getElementById('uploadForm').reset();
+        document.getElementById('uploadOrder').value = '1';
+
+        await loadWorks();
+
+      } catch (error) {
+        message.textContent = 'Ошибка: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // ЗАГРУЗКА ОТЗЫВОВ
+    document.getElementById('reviewUploadForm').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const file = document.getElementById('reviewUploadFile').files[0];
+      const sortOrder = Number(document.getElementById('reviewUploadOrder').value);
+      const button = document.getElementById('reviewUploadButton');
+      const message = document.getElementById('reviewUploadMessage');
+
+      button.disabled = true;
+      message.textContent = 'Подготавливаем скриншот...';
+
+      try {
+        validateFile(file);
+
+        const base64 = await fileToBase64(file);
+        const fileName = makeFileName(file, 'review');
+
+        message.textContent = 'Загружаем отзыв на сервер...';
+
+        await uploadImage({
+          type: 'reviews',
+          fileName,
+          contentType: file.type,
+          base64,
+          sortOrder
+        });
+
+        message.textContent = 'Отзыв успешно загружен!';
+        document.getElementById('reviewUploadForm').reset();
+        document.getElementById('reviewUploadOrder').value = '1';
+
+        await loadReviews();
+
+      } catch (error) {
+        message.textContent = 'Ошибка: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // СОЗДАНИЕ ТЕМЫ
+    document.getElementById('themeCreateForm').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const button = document.getElementById('themeCreateButton');
+      const message = document.getElementById('themeCreateMessage');
+
+      const title = document.getElementById('themeTitle').value.trim();
+      const description = document.getElementById('themeDescription').value.trim();
+      const startsOn = document.getElementById('themeStart').value;
+      const endsOn = document.getElementById('themeEnd').value;
+
+      if (endsOn < startsOn) {
+        message.textContent = 'Дата окончания не может быть раньше даты начала.';
         return;
       }
 
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        message.textContent = 'Выбери JPG, PNG или WebP.';
-        return;
-      }
+      button.disabled = true;
+      message.textContent = 'Создаём тему...';
 
-      if (file.size > 5 * 1024 * 1024) {
-        message.textContent = 'Размер фотографии не должен превышать 5 МБ.';
+      try {
+        const { data, error } = await db
+          .from('monthly_themes')
+          .insert({
+            title,
+            description,
+            starts_on: startsOn,
+            ends_on: endsOn,
+            is_active: false
+          })
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        message.textContent = 'Тема создана. Теперь можно загрузить её фотографии.';
+        document.getElementById('themeCreateForm').reset();
+
+        await loadThemes();
+
+        document.getElementById('themeSelect').value = data.id;
+
+      } catch (error) {
+        message.textContent = 'Ошибка: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // ЗАГРУЗКА ФОТОГРАФИЙ ТЕМЫ
+    document.getElementById('themeUploadForm').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const themeId = document.getElementById('themeSelect').value;
+      const file = document.getElementById('themeUploadFile').files[0];
+      const sortOrder = Number(document.getElementById('themeUploadOrder').value);
+      const button = document.getElementById('themeUploadButton');
+      const message = document.getElementById('themeUploadMessage');
+
+      if (!themeId) {
+        message.textContent = 'Сначала создай тему и выбери её.';
         return;
       }
 
@@ -540,178 +881,38 @@
       message.textContent = 'Подготавливаем фотографию...';
 
       try {
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
+        validateFile(file);
 
-          reader.onload = () => {
-            const result = String(reader.result);
-            resolve(result.split(',')[1]);
-          };
+        const base64 = await fileToBase64(file);
+        const fileName = makeFileName(file, 'theme');
 
-          reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
-          reader.readAsDataURL(file);
+        message.textContent = 'Загружаем фотографию темы...';
+
+        await uploadImage({
+          type: 'themes',
+          themeId,
+          fileName,
+          contentType: file.type,
+          base64,
+          sortOrder
         });
 
-        const extensions = {
-          'image/jpeg': 'jpg',
-          'image/png': 'png',
-          'image/webp': 'webp'
-        };
+        message.textContent = 'Фотография темы успешно загружена!';
+        document.getElementById('themeUploadForm').reset();
+        document.getElementById('themeUploadOrder').value = '1';
 
-        const originalName = file.name.replace(/\.[^.]+$/, '');
-        const safeName = originalName
-          .replace(/[^a-zA-Z0-9_-]/g, '-')
-          .slice(0, 60) || 'photo';
+        await loadThemes();
 
-        const fileName =
-          `${Date.now()}-${safeName}.${extensions[file.type]}`;
-
-        message.textContent = 'Загружаем фотографию на сервер...';
-
-        const { data, error } = await db.functions.invoke('upload-to-github', {
-          body: {
-            type: 'works',
-            fileName,
-            contentType: file.type,
-            base64,
-            title: titleInput.value.trim(),
-            sortOrder: Number(orderInput.value)
-          }
-        });
-
-        if (error) {
-          let details = error.message;
-
-          if (error.context) {
-            try {
-              const response = await error.context.json();
-              details = response.error || response.message || details;
-              if (response.details) details += '\n' + response.details;
-            } catch (_) {}
-          }
-
-          throw new Error(details);
-        }
-
-        if (!data || !data.success) {
-          throw new Error(data?.error || 'Не удалось загрузить фотографию.');
-        }
-
-        message.textContent = 'Фотография успешно загружена!';
-        document.getElementById('uploadForm').reset();
-        orderInput.value = '1';
-
-        await loadWorks();
+        document.getElementById('themeSelect').value = themeId;
 
       } catch (error) {
-        console.error('Ошибка загрузки:', error);
         message.textContent = 'Ошибка: ' + error.message;
       } finally {
         button.disabled = false;
       }
     });
 
-    // Загрузка нового отзыва
-    document.getElementById('reviewUploadForm').addEventListener('submit', async event => {
-      event.preventDefault();
-
-      const fileInput = document.getElementById('reviewUploadFile');
-      const orderInput = document.getElementById('reviewUploadOrder');
-      const button = document.getElementById('reviewUploadButton');
-      const message = document.getElementById('reviewUploadMessage');
-
-      const file = fileInput.files[0];
-
-      if (!file) {
-        message.textContent = 'Сначала выбери скриншот отзыва.';
-        return;
-      }
-
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        message.textContent = 'Выбери JPG, PNG или WebP.';
-        return;
-      }
-
-      if (file.size > 5 * 1024 * 1024) {
-        message.textContent = 'Размер фотографии не должен превышать 5 МБ.';
-        return;
-      }
-
-      button.disabled = true;
-      message.textContent = 'Подготавливаем скриншот...';
-
-      try {
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-
-          reader.onload = () => {
-            const result = String(reader.result);
-            resolve(result.split(',')[1]);
-          };
-
-          reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
-          reader.readAsDataURL(file);
-        });
-
-        const extensions = {
-          'image/jpeg': 'jpg',
-          'image/png': 'png',
-          'image/webp': 'webp'
-        };
-
-        const originalName = file.name.replace(/\.[^.]+$/, '');
-        const safeName = originalName
-          .replace(/[^a-zA-Z0-9_-]/g, '-')
-          .slice(0, 60) || 'review';
-
-        const fileName =
-          `${Date.now()}-${safeName}.${extensions[file.type]}`;
-
-        message.textContent = 'Загружаем отзыв на сервер...';
-
-        const { data, error } = await db.functions.invoke('upload-to-github', {
-          body: {
-            type: 'reviews',
-            fileName,
-            contentType: file.type,
-            base64,
-            sortOrder: Number(orderInput.value)
-          }
-        });
-
-        if (error) {
-          let details = error.message;
-
-          if (error.context) {
-            try {
-              const response = await error.context.json();
-              details = response.error || response.message || details;
-              if (response.details) details += '\n' + response.details;
-            } catch (_) {}
-          }
-
-          throw new Error(details);
-        }
-
-        if (!data || !data.success) {
-          throw new Error(data?.error || 'Не удалось загрузить отзыв.');
-        }
-
-        message.textContent = 'Отзыв успешно загружен!';
-        document.getElementById('reviewUploadForm').reset();
-        orderInput.value = '1';
-
-        await loadReviews();
-
-      } catch (error) {
-        console.error('Ошибка загрузки отзыва:', error);
-        message.textContent = 'Ошибка: ' + error.message;
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    // Кнопки управления работами
+    // УПРАВЛЕНИЕ РАБОТАМИ
     worksList.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button) return;
@@ -738,7 +939,6 @@
             .eq('id', id);
 
           if (error) throw error;
-
           await loadWorks();
         }
 
@@ -751,7 +951,6 @@
             .eq('id', id);
 
           if (error) throw error;
-
           await loadWorks();
         }
 
@@ -762,7 +961,6 @@
             .eq('id', id);
 
           if (error) throw error;
-
           await loadWorks();
         }
 
@@ -772,7 +970,7 @@
       }
     });
 
-    // Кнопки управления отзывами
+    // УПРАВЛЕНИЕ ОТЗЫВАМИ
     reviewsList.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button) return;
@@ -798,7 +996,6 @@
             .eq('id', id);
 
           if (error) throw error;
-
           await loadReviews();
         }
 
@@ -811,7 +1008,6 @@
             .eq('id', id);
 
           if (error) throw error;
-
           await loadReviews();
         }
 
@@ -822,7 +1018,6 @@
             .eq('id', id);
 
           if (error) throw error;
-
           await loadReviews();
         }
 
@@ -832,7 +1027,109 @@
       }
     });
 
-    // Проверка авторизации при открытии страницы
+    // УПРАВЛЕНИЕ ТЕМАМИ
+    themesList.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+
+      const themeItem = button.closest('.theme-item');
+      const themeId = themeItem?.dataset.id;
+
+      if (!themeId) return;
+
+      button.disabled = true;
+
+      try {
+        if (button.classList.contains('theme-save-button')) {
+          const title = themeItem.querySelector('.theme-title').value.trim();
+          const description = themeItem.querySelector('.theme-description').value.trim();
+          const startsOn = themeItem.querySelector('.theme-start').value;
+          const endsOn = themeItem.querySelector('.theme-end').value;
+
+          if (!title) throw new Error('Название темы не должно быть пустым.');
+          if (!startsOn || !endsOn) throw new Error('Укажи обе даты.');
+          if (endsOn < startsOn) {
+            throw new Error('Дата окончания не может быть раньше даты начала.');
+          }
+
+          const { error } = await db
+            .from('monthly_themes')
+            .update({
+              title,
+              description,
+              starts_on: startsOn,
+              ends_on: endsOn
+            })
+            .eq('id', themeId);
+
+          if (error) throw error;
+
+          await loadThemes();
+        }
+
+        if (button.classList.contains('theme-toggle-button')) {
+          const isActive = button.dataset.active === 'true';
+
+          if (!isActive) {
+            const { error: deactivateError } = await db
+              .from('monthly_themes')
+              .update({ is_active: false })
+              .eq('is_active', true);
+
+            if (deactivateError) throw deactivateError;
+          }
+
+          const { error } = await db
+            .from('monthly_themes')
+            .update({ is_active: !isActive })
+            .eq('id', themeId);
+
+          if (error) throw error;
+
+          await loadThemes();
+        }
+
+        if (button.classList.contains('theme-image-save')) {
+          const image = button.closest('.theme-image');
+          const imageId = image.dataset.imageId;
+          const sortOrder = Number(image.querySelector('.image-order').value);
+
+          const { error } = await db
+            .from('monthly_theme_images')
+            .update({ sort_order: sortOrder })
+            .eq('id', imageId);
+
+          if (error) throw error;
+
+          await loadThemes();
+        }
+
+        if (button.classList.contains('theme-image-delete')) {
+          const image = button.closest('.theme-image');
+          const imageId = image.dataset.imageId;
+
+          if (!confirm('Удалить запись о фотографии? Файл в GitHub останется.')) {
+            button.disabled = false;
+            return;
+          }
+
+          const { error } = await db
+            .from('monthly_theme_images')
+            .delete()
+            .eq('id', imageId);
+
+          if (error) throw error;
+
+          await loadThemes();
+        }
+
+      } catch (error) {
+        alert('Ошибка: ' + error.message);
+        button.disabled = false;
+      }
+    });
+
+    // ПРОВЕРКА АВТОРИЗАЦИИ
     async function init() {
       const { data, error } = await db.auth.getSession();
 
@@ -854,7 +1151,8 @@
 
         await Promise.all([
           loadWorks(),
-          loadReviews()
+          loadReviews(),
+          loadThemes()
         ]);
 
       } catch (error) {
