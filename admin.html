@@ -10,14 +10,18 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: Arial, sans-serif;
       color: #292929;
       background: #f7f6f4;
-      line-height: 1.5;
-      padding: 24px 16px;
+      line-height: 1.45;
+      padding: 20px 14px;
     }
 
     .container {
@@ -25,15 +29,33 @@
       margin: 0 auto;
     }
 
-    h1 { font-size: 28px; font-weight: 500; margin-bottom: 8px; }
-    h2 { font-size: 21px; font-weight: 500; margin-bottom: 16px; }
-    h3 { font-size: 17px; font-weight: 500; margin: 20px 0 12px; }
-    p { color: #777; font-size: 14px; }
+    h1 {
+      font-size: 26px;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 14px 0 8px;
+    }
+
+    p {
+      color: #777;
+      font-size: 13px;
+    }
 
     .panel {
       background: white;
-      padding: 24px;
-      margin-top: 20px;
+      padding: 18px;
+      margin-top: 14px;
       border: 1px solid #eee;
       border-radius: 8px;
     }
@@ -42,29 +64,31 @@
       display: block;
       width: 100%;
       min-width: 0;
-      padding: 12px;
-      margin: 7px 0 14px;
+      padding: 9px 10px;
+      margin: 5px 0 10px;
       border: 1px solid #ddd;
       border-radius: 4px;
-      font-size: 15px;
+      font-size: 14px;
       font-family: inherit;
       background: white;
     }
 
     textarea {
-      min-height: 90px;
+      min-height: 65px;
       resize: vertical;
     }
 
-    label { font-size: 14px; }
+    label {
+      font-size: 13px;
+    }
 
     button {
       border: 0;
       border-radius: 4px;
-      padding: 12px 18px;
+      padding: 9px 13px;
       background: #292929;
       color: white;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
     }
 
@@ -73,17 +97,25 @@
       color: #292929;
     }
 
-    button.danger { background: #a33; }
-    button:disabled { opacity: .5; cursor: wait; }
+    button.danger {
+      background: #a33;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
 
     .message {
-      margin-top: 14px;
-      font-size: 14px;
+      margin-top: 10px;
+      font-size: 13px;
       color: #555;
       white-space: pre-wrap;
     }
 
-    .hidden { display: none; }
+    .hidden {
+      display: none;
+    }
 
     .topline {
       display: flex;
@@ -92,35 +124,45 @@
       gap: 12px;
     }
 
-    .work, .theme-item {
+    /* Работы и отзывы */
+
+    .work {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr);
+      column-gap: 14px;
+      align-items: start;
       border-top: 1px solid #eee;
-      padding: 18px 0;
+      padding: 12px 0;
     }
 
-    .work:first-child,
-    .theme-item:first-child {
+    .work:first-child {
       border-top: 0;
     }
 
-    .work img, .theme-image img {
-      width: 100%;
-      max-width: 180px;
-      aspect-ratio: 4 / 5;
+    .work > img {
+      width: 90px;
+      height: 112px;
       object-fit: cover;
       display: block;
-      margin-bottom: 12px;
+      margin: 0;
       background: #eee;
+      border-radius: 3px;
+      grid-column: 1;
+      grid-row: 1 / span 3;
     }
 
     .work-fields {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 110px;
-      gap: 12px;
+      grid-template-columns: minmax(0, 1fr) 85px;
+      gap: 8px;
       align-items: start;
       width: 100%;
+      grid-column: 2;
     }
 
-    .work-fields > div { min-width: 0; }
+    .work-fields > div {
+      min-width: 0;
+    }
 
     .work-fields label {
       display: block;
@@ -129,62 +171,176 @@
     .work-fields input {
       width: 100%;
       min-width: 0;
-      margin: 7px 0 8px;
+      margin: 4px 0 6px;
+    }
+
+    .work > .status {
+      grid-column: 2;
+      overflow-wrap: anywhere;
+      margin-top: 2px;
     }
 
     .work-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
-      margin-top: 8px;
+      margin-top: 6px;
+      grid-column: 2;
     }
 
     .status {
-      font-size: 13px;
-      color: #777;
+      font-size: 11px;
+      color: #888;
     }
 
     .hint {
       background: #f7f6f4;
-      padding: 12px;
-      margin: 12px 0;
-      font-size: 13px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 12px;
       color: #666;
       border-radius: 4px;
     }
 
+    /* Внутренние панели */
+
+    #adminPanel > .panel {
+      padding: 14px;
+      margin-top: 14px;
+      background: #fafafa;
+    }
+
+    /* Даты темы */
+
     .theme-dates {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .theme-dates > div { min-width: 0; }
+    .theme-dates > div {
+      min-width: 0;
+    }
+
+    /* Список тем */
+
+    .theme-item {
+      border-top: 1px solid #eee;
+      padding: 12px 0;
+    }
+
+    .theme-item:first-child {
+      border-top: 0;
+    }
+
+    .theme-item > h3:first-child {
+      margin-top: 0;
+    }
+
+    .theme-item > .status {
+      margin-bottom: 8px;
+    }
+
+    .theme-item > .work-actions {
+      margin-top: 8px;
+    }
+
+    /* Фотографии темы */
 
     .theme-image {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: start;
       border-top: 1px solid #eee;
-      padding: 14px 0;
+      padding: 10px 0;
     }
 
-    .theme-image:first-child { border-top: 0; }
+    .theme-image:first-child {
+      border-top: 0;
+    }
 
     .theme-image img {
-      max-width: 140px;
-      aspect-ratio: 4 / 5;
+      width: 76px;
+      height: 96px;
+      object-fit: cover;
+      display: block;
+      margin: 0;
+      background: #eee;
+      border-radius: 3px;
+      grid-column: 1;
+      grid-row: 1 / span 3;
+    }
+
+    .theme-image > .status,
+    .theme-image > .work-fields,
+    .theme-image > .work-actions {
+      grid-column: 2;
+    }
+
+    .theme-image .work-fields {
+      grid-template-columns: 90px;
+    }
+
+    .theme-image .work-fields input {
+      margin-bottom: 4px;
     }
 
     @media (max-width: 480px) {
-      body { padding: 16px 10px; }
-      .panel { padding: 18px; }
-
-      .work-fields {
-        grid-template-columns: minmax(0, 1fr) 90px;
-        gap: 8px;
+      body {
+        padding: 14px 9px;
       }
 
-      .theme-dates { gap: 8px; }
-      .topline { align-items: flex-start; }
+      .panel {
+        padding: 14px;
+      }
+
+      #adminPanel > .panel {
+        padding: 12px;
+      }
+
+      .work {
+        grid-template-columns: 76px minmax(0, 1fr);
+        column-gap: 10px;
+      }
+
+      .work > img {
+        width: 76px;
+        height: 96px;
+      }
+
+      .work-fields {
+        grid-template-columns: minmax(0, 1fr) 70px;
+        gap: 6px;
+      }
+
+      .work-actions {
+        gap: 5px;
+      }
+
+      .work-actions button {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .theme-image {
+        grid-template-columns: 65px minmax(0, 1fr);
+        gap: 9px;
+      }
+
+      .theme-image img {
+        width: 65px;
+        height: 84px;
+      }
+
+      .theme-dates {
+        gap: 7px;
+      }
+
+      .topline {
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
@@ -194,6 +350,7 @@
     <h1>Вдохновение</h1>
     <p>Панель управления сайтом</p>
 
+    <!-- ВХОД -->
     <section class="panel" id="loginPanel">
       <h2>Вход администратора</h2>
 
@@ -210,12 +367,16 @@
       <div class="message" id="loginMessage"></div>
     </section>
 
+    <!-- АДМИНКА -->
     <section class="panel hidden" id="adminPanel">
+
+      <!-- МОИ РАБОТЫ -->
       <div class="topline">
         <div>
           <h2>Мои работы</h2>
           <p>Управление фотографиями в галерее</p>
         </div>
+
         <button class="secondary" id="logoutButton">Выйти</button>
       </div>
 
@@ -225,7 +386,8 @@
 
       <div id="worksList" class="message">Загружаем работы...</div>
 
-      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+      <!-- ЗАГРУЗКА РАБОТ -->
+      <div class="panel" style="padding:14px; margin-top:14px; background:#fafafa">
         <h2>Загрузить фотографию</h2>
 
         <form id="uploadForm">
@@ -248,7 +410,8 @@
         <div class="message" id="uploadMessage"></div>
       </div>
 
-      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+      <!-- ОТЗЫВЫ -->
+      <div class="panel" style="padding:14px; margin-top:14px; background:#fafafa">
         <h2>Отзывы клиентов</h2>
         <p>Управление скриншотами отзывов</p>
 
@@ -276,7 +439,7 @@
       </div>
 
       <!-- ТЕМА МЕСЯЦА -->
-      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+      <div class="panel" style="padding:14px; margin-top:14px; background:#fafafa">
         <h2>Тема месяца</h2>
         <p>Создание и управление актуальными дизайнами</p>
 
@@ -341,6 +504,8 @@
 
   <script>
     const SUPABASE_URL = 'https://alikdaojnhbdndzvxocg.supabase.co';
+
+    // Используется тот же publishable key, что и в предыдущем рабочем файле.
     const SUPABASE_KEY = 'sb_publishable_dZfk1qgoFDmB8R9edzaDxg_QWECXLMA';
 
     const GITHUB_IMAGES_URL =
@@ -496,6 +661,7 @@
               <label>Название</label>
               <input class="title-input" value="${escapeHTML(item.title)}">
             </div>
+
             <div>
               <label>Порядок</label>
               <input class="order-input" type="number" min="0"
@@ -638,6 +804,7 @@
                 <input class="theme-start" type="date"
                   value="${escapeHTML(theme.starts_on || '')}">
               </div>
+
               <div>
                 <label>Окончание показа</label>
                 <input class="theme-end" type="date"
