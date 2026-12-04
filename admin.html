@@ -176,6 +176,42 @@
 
       <div id="worksList" class="message">Загружаем работы...</div>
 
+<div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+  <h2>Загрузить фотографию</h2>
+
+  <form id="uploadForm">
+    <label for="uploadFile">Выбери фотографию</label>
+    <input
+      id="uploadFile"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      required
+    >
+
+    <label for="uploadTitle">Название работы</label>
+    <input
+      id="uploadTitle"
+      placeholder="Например, Нежный маникюр"
+      required
+    >
+
+    <label for="uploadOrder">Порядок отображения</label>
+    <input
+      id="uploadOrder"
+      type="number"
+      min="0"
+      value="1"
+      required
+    >
+
+    <button type="submit" id="uploadButton">
+      Загрузить фотографию
+    </button>
+  </form>
+
+  <div class="message" id="uploadMessage"></div>
+</div>
+
       <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
         <h2>Добавить фотографию</h2>
 
