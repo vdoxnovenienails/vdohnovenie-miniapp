@@ -27,6 +27,7 @@
 
     h1 { font-size: 28px; font-weight: 500; margin-bottom: 8px; }
     h2 { font-size: 21px; font-weight: 500; margin-bottom: 16px; }
+    h3 { font-size: 17px; font-weight: 500; margin: 20px 0 12px; }
     p { color: #777; font-size: 14px; }
 
     .panel {
@@ -169,84 +170,49 @@
       </div>
 
       <div class="hint">
-        Сначала загрузи фотографию в GitHub, в папку images/works.
-        Затем укажи её путь относительно папки images, например:
-        <strong>works/test.jpg</strong>
+        Фотографии работ хранятся в GitHub, в папке images/works.
+        <br>
+        Путь к файлу указывается относительно папки images,
+        например: <strong>works/test.jpg</strong>
       </div>
 
       <div id="worksList" class="message">Загружаем работы...</div>
 
-<div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
-  <h2>Отзывы клиентов</h2>
-  <p>Управление скриншотами отзывов</p>
+      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+        <h2>Загрузить фотографию</h2>
 
-  <div id="reviewsList" class="message">
-    Загружаем отзывы...
-  </div>
+        <form id="uploadForm">
+          <label for="uploadFile">Выбери фотографию</label>
+          <input
+            id="uploadFile"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+          >
 
-  <h3>Загрузить новый отзыв</h3>
+          <label for="uploadTitle">Название работы</label>
+          <input
+            id="uploadTitle"
+            placeholder="Например, Нежный маникюр"
+            required
+          >
 
-  <form id="reviewUploadForm">
-    <label for="reviewUploadFile">Выбери скриншот отзыва</label>
-    <input
-      id="reviewUploadFile"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      required
-    >
+          <label for="uploadOrder">Порядок отображения</label>
+          <input
+            id="uploadOrder"
+            type="number"
+            min="0"
+            value="1"
+            required
+          >
 
-    <label for="reviewUploadOrder">Порядок отображения</label>
-    <input
-      id="reviewUploadOrder"
-      type="number"
-      min="0"
-      value="1"
-      required
-    >
+          <button type="submit" id="uploadButton">
+            Загрузить фотографию
+          </button>
+        </form>
 
-    <button type="submit" id="reviewUploadButton">
-      Загрузить отзыв
-    </button>
-  </form>
-
-  <div class="message" id="reviewUploadMessage"></div>
-</div>
-
-<div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
-  <h2>Загрузить фотографию</h2>
-
-  <form id="uploadForm">
-    <label for="uploadFile">Выбери фотографию</label>
-    <input
-      id="uploadFile"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      required
-    >
-
-    <label for="uploadTitle">Название работы</label>
-    <input
-      id="uploadTitle"
-      placeholder="Например, Нежный маникюр"
-      required
-    >
-
-    <label for="uploadOrder">Порядок отображения</label>
-    <input
-      id="uploadOrder"
-      type="number"
-      min="0"
-      value="1"
-      required
-    >
-
-    <button type="submit" id="uploadButton">
-      Загрузить фотографию
-    </button>
-  </form>
-
-  <div class="message" id="uploadMessage"></div>
-</div>
+        <div class="message" id="uploadMessage"></div>
+      </div>
 
       <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
         <h2>Добавить фотографию</h2>
@@ -280,6 +246,42 @@
 
         <div class="message" id="addMessage"></div>
       </div>
+
+      <div class="panel" style="padding:18px; margin-top:20px; background:#fafafa">
+        <h2>Отзывы клиентов</h2>
+        <p>Управление скриншотами отзывов</p>
+
+        <div id="reviewsList" class="message">
+          Загружаем отзывы...
+        </div>
+
+        <h3>Загрузить новый отзыв</h3>
+
+        <form id="reviewUploadForm">
+          <label for="reviewUploadFile">Выбери скриншот отзыва</label>
+          <input
+            id="reviewUploadFile"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+          >
+
+          <label for="reviewUploadOrder">Порядок отображения</label>
+          <input
+            id="reviewUploadOrder"
+            type="number"
+            min="0"
+            value="1"
+            required
+          >
+
+          <button type="submit" id="reviewUploadButton">
+            Загрузить отзыв
+          </button>
+        </form>
+
+        <div class="message" id="reviewUploadMessage"></div>
+      </div>
     </section>
   </main>
 
@@ -296,6 +298,7 @@
     const adminPanel = document.getElementById('adminPanel');
     const loginMessage = document.getElementById('loginMessage');
     const worksList = document.getElementById('worksList');
+    const reviewsList = document.getElementById('reviewsList');
 
     function escapeHTML(value) {
       return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -332,6 +335,7 @@
       }
     }
 
+    // Загрузка списка работ
     async function loadWorks() {
       worksList.textContent = 'Загружаем работы...';
 
@@ -405,6 +409,76 @@
       }).join('');
     }
 
+    // Загрузка списка отзывов
+    async function loadReviews() {
+      reviewsList.textContent = 'Загружаем отзывы...';
+
+      const { data, error } = await db
+        .from('reviews')
+        .select('id,image_path,sort_order,is_active')
+        .order('sort_order', { ascending: true });
+
+      if (error) {
+        reviewsList.textContent = 'Не удалось загрузить отзывы: ' + error.message;
+        return;
+      }
+
+      if (!data.length) {
+        reviewsList.textContent = 'Пока нет добавленных отзывов.';
+        return;
+      }
+
+      reviewsList.innerHTML = data.map(item => {
+        const imagePath = String(item.image_path || '')
+          .split('/')
+          .map(encodeURIComponent)
+          .join('/');
+
+        const imageUrl = GITHUB_IMAGES_URL + imagePath;
+
+        return `
+          <div class="work" data-id="${escapeHTML(item.id)}">
+            <img
+              src="${escapeHTML(imageUrl)}"
+              alt="Отзыв клиента"
+              loading="lazy"
+              onerror="this.style.display='none'"
+            >
+
+            <div class="work-fields">
+              <div>
+                <label>Порядок отображения</label>
+                <input class="order-input" type="number" min="0"
+                  value="${Number(item.sort_order) || 0}">
+              </div>
+            </div>
+
+            <p class="status">
+              Файл: ${escapeHTML(item.image_path)}
+            </p>
+
+            <div class="work-actions">
+              <button class="save-button" data-id="${escapeHTML(item.id)}">
+                Сохранить
+              </button>
+
+              <button class="toggle-button secondary"
+                data-id="${escapeHTML(item.id)}"
+                data-active="${item.is_active}">
+                ${item.is_active ? 'Скрыть' : 'Показать'}
+              </button>
+
+              <button class="delete-button danger"
+                data-id="${escapeHTML(item.id)}">
+                Удалить запись
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Вход администратора
     document.getElementById('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
 
@@ -425,7 +499,11 @@
 
         await checkAdmin(data.user);
         showAdmin();
-        await loadWorks();
+
+        await Promise.all([
+          loadWorks(),
+          loadReviews()
+        ]);
 
       } catch (error) {
         loginMessage.textContent = 'Ошибка: ' + error.message;
@@ -434,11 +512,13 @@
       }
     });
 
+    // Выход
     document.getElementById('logoutButton').addEventListener('click', async () => {
       await db.auth.signOut();
       showLogin();
     });
 
+    // Ручное добавление работы из уже загруженного файла
     document.getElementById('addForm').addEventListener('submit', async event => {
       event.preventDefault();
 
@@ -478,6 +558,7 @@
         message.textContent = 'Работа добавлена.';
         document.getElementById('addForm').reset();
         document.getElementById('imageOrder').value = '1';
+
         await loadWorks();
 
       } catch (error) {
@@ -487,113 +568,209 @@
       }
     });
 
-document.getElementById('uploadForm').addEventListener('submit', async event => {
-  event.preventDefault();
+    // Загрузка новой работы
+    document.getElementById('uploadForm').addEventListener('submit', async event => {
+      event.preventDefault();
 
-  const fileInput = document.getElementById('uploadFile');
-  const titleInput = document.getElementById('uploadTitle');
-  const orderInput = document.getElementById('uploadOrder');
-  const button = document.getElementById('uploadButton');
-  const message = document.getElementById('uploadMessage');
+      const fileInput = document.getElementById('uploadFile');
+      const titleInput = document.getElementById('uploadTitle');
+      const orderInput = document.getElementById('uploadOrder');
+      const button = document.getElementById('uploadButton');
+      const message = document.getElementById('uploadMessage');
 
-  const file = fileInput.files[0];
+      const file = fileInput.files[0];
 
-  if (!file) {
-    message.textContent = 'Сначала выбери фотографию.';
-    return;
-  }
+      if (!file) {
+        message.textContent = 'Сначала выбери фотографию.';
+        return;
+      }
 
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    message.textContent = 'Выбери JPG, PNG или WebP.';
-    return;
-  }
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        message.textContent = 'Выбери JPG, PNG или WebP.';
+        return;
+      }
 
-  if (file.size > 5 * 1024 * 1024) {
-    message.textContent = 'Размер фотографии не должен превышать 5 МБ.';
-    return;
-  }
+      if (file.size > 5 * 1024 * 1024) {
+        message.textContent = 'Размер фотографии не должен превышать 5 МБ.';
+        return;
+      }
 
-  button.disabled = true;
-  message.textContent = 'Подготавливаем фотографию...';
+      button.disabled = true;
+      message.textContent = 'Подготавливаем фотографию...';
 
-  try {
-    const base64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
 
-      reader.onload = () => {
-        const result = String(reader.result);
-        resolve(result.split(',')[1]);
-      };
+          reader.onload = () => {
+            const result = String(reader.result);
+            resolve(result.split(',')[1]);
+          };
 
-      reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
-      reader.readAsDataURL(file);
-    });
+          reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
+          reader.readAsDataURL(file);
+        });
 
-    const extensions = {
-      'image/jpeg': 'jpg',
-      'image/png': 'png',
-      'image/webp': 'webp'
-    };
+        const extensions = {
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp'
+        };
 
-    const originalName = file.name.replace(/\.[^.]+$/, '');
-    const safeName = originalName
-      .replace(/[^a-zA-Z0-9_-]/g, '-')
-      .slice(0, 60) || 'photo';
+        const originalName = file.name.replace(/\.[^.]+$/, '');
+        const safeName = originalName
+          .replace(/[^a-zA-Z0-9_-]/g, '-')
+          .slice(0, 60) || 'photo';
 
-    const fileName =
-      `${Date.now()}-${safeName}.${extensions[file.type]}`;
+        const fileName =
+          `${Date.now()}-${safeName}.${extensions[file.type]}`;
 
-    message.textContent = 'Загружаем фотографию на сервер...';
-const { data: sessionData, error: sessionError } =
-  await db.auth.getSession();
+        message.textContent = 'Загружаем фотографию на сервер...';
 
-console.log('Сессия Supabase:', {
-  естьСессия: !!sessionData.session,
-  естьТокен: !!sessionData.session?.access_token,
-  ошибка: sessionError?.message
-});
-    const { data, error } = await db.functions.invoke('upload-to-github', {
-      body: {
-        fileName,
-        contentType: file.type,
-        base64,
-        title: titleInput.value.trim(),
-        sortOrder: Number(orderInput.value)
+        const { data, error } = await db.functions.invoke('upload-to-github', {
+          body: {
+            type: 'works',
+            fileName,
+            contentType: file.type,
+            base64,
+            title: titleInput.value.trim(),
+            sortOrder: Number(orderInput.value)
+          }
+        });
+
+        if (error) {
+          let details = error.message;
+
+          if (error.context) {
+            try {
+              const response = await error.context.json();
+              details = response.error || response.message || details;
+              if (response.details) details += '\n' + response.details;
+            } catch (_) {}
+          }
+
+          throw new Error(details);
+        }
+
+        if (!data || !data.success) {
+          throw new Error(data?.error || 'Не удалось загрузить фотографию.');
+        }
+
+        message.textContent = 'Фотография успешно загружена!';
+        document.getElementById('uploadForm').reset();
+        orderInput.value = '1';
+
+        await loadWorks();
+
+      } catch (error) {
+        console.error('Ошибка загрузки:', error);
+        message.textContent = 'Ошибка: ' + error.message;
+      } finally {
+        button.disabled = false;
       }
     });
 
-    if (error) {
-      let details = error.message;
+    // Загрузка нового отзыва
+    document.getElementById('reviewUploadForm').addEventListener('submit', async event => {
+      event.preventDefault();
 
-      if (error.context) {
-        try {
-          const response = await error.context.json();
-          details = response.error || response.message || details;
-          if (response.details) details += '\n' + response.details;
-        } catch (_) {}
+      const fileInput = document.getElementById('reviewUploadFile');
+      const orderInput = document.getElementById('reviewUploadOrder');
+      const button = document.getElementById('reviewUploadButton');
+      const message = document.getElementById('reviewUploadMessage');
+
+      const file = fileInput.files[0];
+
+      if (!file) {
+        message.textContent = 'Сначала выбери скриншот отзыва.';
+        return;
       }
 
-      throw new Error(details);
-    }
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        message.textContent = 'Выбери JPG, PNG или WebP.';
+        return;
+      }
 
-    if (!data || !data.success) {
-      throw new Error(data?.error || 'Не удалось загрузить фотографию.');
-    }
+      if (file.size > 5 * 1024 * 1024) {
+        message.textContent = 'Размер фотографии не должен превышать 5 МБ.';
+        return;
+      }
 
-    message.textContent = 'Фотография успешно загружена!';
-    document.getElementById('uploadForm').reset();
-    orderInput.value = '1';
+      button.disabled = true;
+      message.textContent = 'Подготавливаем скриншот...';
 
-    await loadWorks();
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
 
-  } catch (error) {
-    console.error('Ошибка загрузки:', error);
-    message.textContent = 'Ошибка: ' + error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
+          reader.onload = () => {
+            const result = String(reader.result);
+            resolve(result.split(',')[1]);
+          };
 
+          reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
+          reader.readAsDataURL(file);
+        });
+
+        const extensions = {
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp'
+        };
+
+        const originalName = file.name.replace(/\.[^.]+$/, '');
+        const safeName = originalName
+          .replace(/[^a-zA-Z0-9_-]/g, '-')
+          .slice(0, 60) || 'review';
+
+        const fileName =
+          `${Date.now()}-${safeName}.${extensions[file.type]}`;
+
+        message.textContent = 'Загружаем отзыв на сервер...';
+
+        const { data, error } = await db.functions.invoke('upload-to-github', {
+          body: {
+            type: 'reviews',
+            fileName,
+            contentType: file.type,
+            base64,
+            sortOrder: Number(orderInput.value)
+          }
+        });
+
+        if (error) {
+          let details = error.message;
+
+          if (error.context) {
+            try {
+              const response = await error.context.json();
+              details = response.error || response.message || details;
+              if (response.details) details += '\n' + response.details;
+            } catch (_) {}
+          }
+
+          throw new Error(details);
+        }
+
+        if (!data || !data.success) {
+          throw new Error(data?.error || 'Не удалось загрузить отзыв.');
+        }
+
+        message.textContent = 'Отзыв успешно загружен!';
+        document.getElementById('reviewUploadForm').reset();
+        orderInput.value = '1';
+
+        await loadReviews();
+
+      } catch (error) {
+        console.error('Ошибка загрузки отзыва:', error);
+        message.textContent = 'Ошибка: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // Кнопки управления работами
     worksList.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button) return;
@@ -652,6 +829,65 @@ console.log('Сессия Supabase:', {
       }
     });
 
+    // Кнопки управления отзывами
+    reviewsList.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+
+      const id = button.dataset.id;
+      const review = button.closest('.work');
+
+      button.disabled = true;
+
+      try {
+        if (button.classList.contains('save-button')) {
+          const sortOrder = Number(review.querySelector('.order-input').value);
+
+          const { error } = await db
+            .from('reviews')
+            .update({ sort_order: sortOrder })
+            .eq('id', id);
+
+          if (error) throw error;
+
+          await loadReviews();
+        }
+
+        if (button.classList.contains('toggle-button')) {
+          const isActive = button.dataset.active === 'true';
+
+          const { error } = await db
+            .from('reviews')
+            .update({ is_active: !isActive })
+            .eq('id', id);
+
+          if (error) throw error;
+
+          await loadReviews();
+        }
+
+        if (button.classList.contains('delete-button')) {
+          if (!confirm('Удалить запись об отзыве? Сам файл в GitHub останется.')) {
+            return;
+          }
+
+          const { error } = await db
+            .from('reviews')
+            .delete()
+            .eq('id', id);
+
+          if (error) throw error;
+
+          await loadReviews();
+        }
+
+      } catch (error) {
+        alert('Ошибка: ' + error.message);
+        button.disabled = false;
+      }
+    });
+
+    // Проверка авторизации при открытии страницы
     async function init() {
       const { data, error } = await db.auth.getSession();
 
@@ -670,7 +906,12 @@ console.log('Сессия Supabase:', {
       try {
         await checkAdmin(session.user);
         showAdmin();
-        await loadWorks();
+
+        await Promise.all([
+          loadWorks(),
+          loadReviews()
+        ]);
+
       } catch (error) {
         showLogin();
         loginMessage.textContent = error.message;
@@ -681,4 +922,3 @@ console.log('Сессия Supabase:', {
   </script>
 </body>
 </html>
-
