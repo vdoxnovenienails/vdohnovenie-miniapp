@@ -508,7 +508,14 @@ document.getElementById('uploadForm').addEventListener('submit', async event => 
       `${Date.now()}-${safeName}.${extensions[file.type]}`;
 
     message.textContent = 'Загружаем фотографию на сервер...';
+const { data: sessionData, error: sessionError } =
+  await db.auth.getSession();
 
+console.log('Сессия Supabase:', {
+  естьСессия: !!sessionData.session,
+  естьТокен: !!sessionData.session?.access_token,
+  ошибка: sessionError?.message
+});
     const { data, error } = await db.functions.invoke('upload-to-github', {
       body: {
         fileName,
